@@ -110,7 +110,7 @@ services:
     container_name: mq-lab-dashboard
     restart: unless-stopped
     ports:
-      - "8180:8080"
+      - "8180:8082"    # 该镜像实际监听 8082（非官方文档的 8080），映射到主机 8180
     environment:
       JAVA_OPTS: "-Drocketmq.namesrv.addr=namesrv:9876"
     depends_on:
