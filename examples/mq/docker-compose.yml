@@ -1,0 +1,79 @@
+name: mq-lab
+
+# 消息队列动手实验室：一条命令拉起 RabbitMQ / Kafka / RocketMQ 三套环境
+# 用法：docker compose -f examples/mq/docker-compose.yml up -d
+# 详细教程见 web/content/mq/mq-101-rabbitmq-kafka-rocketmq.md 第 7 节
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: mq-lab-rabbit
+    ports:
+      - "5672:5672"    # AMQP 协议，Python pika 连这里
+      - "15672:15672"  # 管理界面 http://localhost:15672  guest/guest
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: mq-lab-kafka
+    ports:
+      - "9092:9092"    # bootstrap-server，kafka-python 连这里
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller          # KRaft 单机模式，不需要 ZooKeeper
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  # ---- RocketMQ 5.x 官方 Compose 结构：NameServer + Broker + gRPC Proxy ----
+  namesrv:
+    image: apache/rocketmq:5.3.2
+    container_name: mq-lab-namesrv
+    ports:
+      - "9876:9876"
+    command: sh mqnamesrv
+
+  broker:
+    image: apache/rocketmq:5.3.2
+    container_name: mq-lab-broker
+    ports:
+      - "10909:10909"
+      - "10911:10911"
+      - "10912:10912"
+    environment:
+      NAMESRV_ADDR: mq-lab-namesrv:9876
+    depends_on:
+      - namesrv
+    command: sh mqbroker
+
+  proxy:
+    image: apache/rocketmq:5.3.2
+    container_name: mq-lab-proxy
+    ports:
+      - "8080:8080"
+      - "8081:8081"    # gRPC 接入点，Python SDK 的 endpoints 填 localhost:8081
+    environment:
+      NAMESRV_ADDR: mq-lab-namesrv:9876
+    depends_on:
+      - broker
+      - namesrv
+    restart: on-failure
+    command: sh mqproxy

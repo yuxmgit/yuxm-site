@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// 文章详情页：正文渲染 + 代码高亮 + 右侧 TOC + 上下篇 + 阅读数
-import { Calendar, ChevronLeft, ChevronRight, Eye, Tag } from 'lucide-vue-next'
+// 文章详情页：借鉴 VitePress / Nextra 的阅读体验
+// 顶部阅读进度条 + Hero 头图 + 高亮目录(TOC) + 系列章节导航 + 上下篇 + 阅读数
+import { Calendar, ChevronLeft, ChevronRight, Clock, Eye, ListTree, Tag } from 'lucide-vue-next'
 
 const route = useRoute()
 const config = useRuntimeConfig()
@@ -68,6 +69,12 @@ const dbHtml = computed(() => (dbArticle.value ? renderMarkdown(dbArticle.value.
 const category = computed(() => getCategory(article.value?.category || ''))
 const series = computed(() => article.value?.series ? getSeries(article.value.series) : undefined)
 
+// 预计阅读时长（中文按 ~400 字/分钟估算）
+const readingMinutes = computed(() => {
+  const text = dbArticle.value?.contentMd || JSON.stringify(doc.value?.body || '')
+  return Math.max(1, Math.ceil(text.length / 400))
+})
+
 // 同系列上下篇（按 seriesOrder 排序）
 const { data: siblings } = await useAsyncData(`post-siblings-${contentPath.value}`, () =>
   queryCollection('content')
@@ -82,20 +89,6 @@ const siblingList = computed(() => (siblings.value || []).map(d => toArticleMeta
 const currentIndex = computed(() => siblingList.value.findIndex(a => a?.slug === article.value?.slug))
 const prevArticle = computed(() => currentIndex.value > 0 ? siblingList.value[currentIndex.value - 1] : null)
 const nextArticle = computed(() => currentIndex.value >= 0 && currentIndex.value < siblingList.value.length - 1 ? siblingList.value[currentIndex.value + 1] : null)
-
-// 阅读数：上报到 FastAPI（失败静默，不影响阅读）
-const views = ref<number | null>(null)
-onMounted(async () => {
-  try {
-    const res = await $fetch<{ code: number; data: { views: number } }>(`/api/stats/views/${encodeURIComponent(contentPath.value)}`, {
-      method: 'POST',
-      baseURL: config.public.apiBase
-    })
-    views.value = res.data.views
-  } catch (err) {
-    console.error('阅读数上报失败', err)
-  }
-})
 
 // 目录锚点：在线文章用 extractToc 从 Markdown 提取；静态文章用 body.toc.links
 const toc = computed(() => {
@@ -113,6 +106,51 @@ const toc = computed(() => {
   return items
 })
 
+// 阅读进度 + 当前章节高亮（IntersectionObserver）
+const progress = ref(0)
+const activeId = ref('')
+let headingObserver: IntersectionObserver | null = null
+
+const onScroll = () => {
+  const total = document.documentElement.scrollHeight - window.innerHeight
+  progress.value = total > 0 ? Math.min(100, Math.round((window.scrollY / total) * 100)) : 0
+}
+
+// 阅读数：上报到 FastAPI（失败静默，不影响阅读）
+const views = ref<number | null>(null)
+onMounted(async () => {
+  try {
+    const res = await $fetch<{ code: number; data: { views: number } }>(`/api/stats/views/${encodeURIComponent(contentPath.value)}`, {
+      method: 'POST',
+      baseURL: config.public.apiBase
+    })
+    views.value = res.data.views
+  } catch (err) {
+    console.error('阅读数上报失败', err)
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
+
+  const headings = toc.value
+    .map(i => document.getElementById(i.id))
+    .filter((el): el is HTMLElement => Boolean(el))
+  if (headings.length && 'IntersectionObserver' in window) {
+    headingObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) activeId.value = entry.target.id
+      }
+    }, { rootMargin: '-88px 0px -70% 0px', threshold: 0 })
+    headings.forEach(el => headingObserver!.observe(el))
+    activeId.value = headings[0].id
+  }
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  headingObserver?.disconnect()
+})
+
 useSeoMeta({
   title: () => `${article.value?.title} | 虞先森的技术站`,
   description: () => article.value?.description || ''
@@ -120,39 +158,55 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-6xl gap-8 px-4 py-8 animate-fade-in">
+  <div class="relative mx-auto flex max-w-6xl gap-8 px-4 py-8 animate-fade-in">
+    <!-- 顶部阅读进度条（固定在导航栏下方） -->
+    <div class="fixed inset-x-0 top-16 z-40 h-0.5 bg-transparent">
+      <div
+        class="h-full bg-gradient-to-r from-primary-brand to-cyan-400 transition-[width] duration-150 ease-out"
+        :style="{ width: `${progress}%` }"
+      />
+    </div>
+
     <!-- 正文 -->
     <article class="min-w-0 flex-1">
-      <!-- 标题区 -->
-      <div class="mb-8 border-b border-slate-200 pb-6 dark:border-slate-700">
-        <nav class="mb-3 flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
-          <NuxtLink to="/" class="hover:text-primary-brand">首页</NuxtLink>
-          <ChevronRight class="h-3.5 w-3.5" />
-          <NuxtLink v-if="category" :to="`/category/${category.key}`" class="hover:text-primary-brand">{{ category.name }}</NuxtLink>
-        </nav>
-        <div class="mb-3 flex items-center gap-2">
-          <span
-            v-if="dbArticle"
-            class="inline-flex items-center rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-600 dark:bg-sky-900/30 dark:text-sky-400"
-          >在线文章</span>
-          <span
-            v-else
-            class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400"
-            title="本站自身的技术实践"
-          >本站实际使用的方案</span>
-          <span v-if="series" class="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
-            {{ series.title }} #{{ article?.seriesOrder }}
-          </span>
-        </div>
-        <h1 class="mb-3 text-2xl font-bold leading-snug md:text-3xl">{{ article?.title }}</h1>
-        <div class="flex flex-wrap items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
-          <span class="flex items-center gap-1"><Calendar class="h-4 w-4" />{{ article?.date }}</span>
-          <span v-if="views !== null" class="flex items-center gap-1"><Eye class="h-4 w-4" />{{ views }} 阅读</span>
-          <span v-if="article?.tags?.length" class="flex items-center gap-1">
-            <Tag class="h-4 w-4" />
-            <span v-for="t in article.tags" :key="t" class="mr-1">{{ t }}</span>
-          </span>
-          <a v-if="article?.sourceRepo" :href="article.sourceRepo" target="_blank" rel="noopener" class="text-primary-brand hover:underline">配套仓库</a>
+      <!-- Hero 标题区 -->
+      <div class="doc-hero mb-8 animate-fade-in-up">
+        <div class="relative z-10">
+          <nav class="mb-4 flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
+            <NuxtLink to="/" class="hover:text-primary-brand">首页</NuxtLink>
+            <ChevronRight class="h-3.5 w-3.5" />
+            <NuxtLink v-if="category" :to="`/category/${category.key}`" class="hover:text-primary-brand">{{ category.name }}</NuxtLink>
+            <template v-if="series">
+              <ChevronRight class="h-3.5 w-3.5" />
+              <NuxtLink :to="`/series/${series.key}`" class="hover:text-primary-brand">{{ series.title }}</NuxtLink>
+            </template>
+          </nav>
+          <div class="mb-3 flex flex-wrap items-center gap-2">
+            <span
+              v-if="dbArticle"
+              class="inline-flex items-center rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-600 dark:bg-sky-900/30 dark:text-sky-400"
+            >在线文章</span>
+            <span
+              v-else
+              class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400"
+              title="本站自身的技术实践"
+            >本站实际使用的方案</span>
+            <span v-if="series" class="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+              {{ series.title }} #{{ article?.seriesOrder }}
+            </span>
+          </div>
+          <h1 class="mb-3 text-2xl font-bold leading-snug md:text-3xl">{{ article?.title }}</h1>
+          <p v-if="article?.description" class="mb-4 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{{ article.description }}</p>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
+            <span class="flex items-center gap-1"><Calendar class="h-3.5 w-3.5" />{{ article?.date }}</span>
+            <span class="flex items-center gap-1"><Clock class="h-3.5 w-3.5" />约 {{ readingMinutes }} 分钟</span>
+            <span v-if="views !== null" class="flex items-center gap-1"><Eye class="h-3.5 w-3.5" />{{ views }} 阅读</span>
+            <span v-if="article?.tags?.length" class="flex flex-wrap items-center gap-1">
+              <Tag class="h-3.5 w-3.5" />
+              <span v-for="t in article.tags" :key="t" class="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600 dark:bg-slate-700 dark:text-slate-300">#{{ t }}</span>
+            </span>
+            <a v-if="article?.sourceRepo" :href="article.sourceRepo" target="_blank" rel="noopener" class="text-primary-brand hover:underline">配套仓库 →</a>
+          </div>
         </div>
       </div>
 
@@ -179,19 +233,52 @@ useSeoMeta({
       <PostInteractive :slug="contentPath" />
     </article>
 
-    <!-- 右侧目录 -->
-    <aside v-if="toc.length" class="hidden w-56 shrink-0 xl:block">
-      <div class="sticky top-24 border-l border-slate-200 pl-4 dark:border-slate-700">
-        <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">目录</p>
-        <ul class="space-y-1.5">
-          <li v-for="item in toc" :key="item.id">
-            <a
-              :href="`#${item.id}`"
-              class="block text-xs leading-relaxed text-slate-500 hover:text-primary-brand dark:text-slate-400"
-              :class="item.level === 3 ? 'pl-3' : ''"
-            >{{ item.text }}</a>
-          </li>
-        </ul>
+    <!-- 右侧：目录 + 系列章节（VitePress / Nextra 风格） -->
+    <aside class="hidden w-60 shrink-0 xl:block">
+      <div class="sticky top-24 max-h-[calc(100vh-7rem)] space-y-6 overflow-y-auto pl-4">
+        <div v-if="toc.length">
+          <p class="doc-nav-title flex items-center gap-1.5"><ListTree class="h-3.5 w-3.5" />本页目录</p>
+          <div class="mb-2 h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div class="h-full rounded-full bg-primary-brand transition-[width] duration-150" :style="{ width: `${progress}%` }" />
+          </div>
+          <ul class="space-y-0.5 border-l border-slate-200 dark:border-slate-700">
+            <li v-for="item in toc" :key="item.id">
+              <a
+                :href="`#${item.id}`"
+                class="relative block py-1 text-xs leading-relaxed transition-colors hover:text-primary-brand"
+                :class="[
+                  item.level === 3 ? 'pl-6' : 'pl-3',
+                  activeId === item.id ? 'font-semibold text-primary-brand' : 'text-slate-500 dark:text-slate-400'
+                ]"
+              >
+                <span
+                  v-if="activeId === item.id"
+                  class="absolute -left-px inset-y-0.5 w-[2px] rounded-full bg-primary-brand"
+                />
+                {{ item.text }}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div v-if="series && siblingList.length">
+          <p class="doc-nav-title">系列章节 · {{ siblingList.length }}</p>
+          <ol class="space-y-0.5">
+            <li v-for="(s, idx) in siblingList" :key="s?.slug">
+              <NuxtLink
+                :to="`/posts/${s?.slug}`"
+                class="flex items-start gap-2 rounded-lg px-2 py-1.5 text-xs leading-relaxed transition-colors"
+                :class="s?.slug === article?.slug
+                  ? 'bg-primary-brand/5 font-semibold text-primary-brand dark:bg-primary-brand/10'
+                  : 'text-slate-500 hover:bg-slate-100 hover:text-primary-brand dark:text-slate-400 dark:hover:bg-slate-800'"
+              >
+                <span class="shrink-0 tabular-nums opacity-60">{{ String(idx + 1).padStart(2, '0') }}</span>
+                <span class="line-clamp-2">{{ s?.title }}</span>
+              </NuxtLink>
+            </li>
+          </ol>
+          <NuxtLink :to="`/series/${series.key}`" class="mt-2 block px-2 text-xs text-primary-brand hover:underline">查看完整系列 →</NuxtLink>
+        </div>
       </div>
     </aside>
   </div>
@@ -200,10 +287,21 @@ useSeoMeta({
 <style>
 /* @nuxt/content 渲染的正文排版（Shiki 代码块适配暗色模式） */
 .prose-nuxt {
-  line-height: 1.8;
+  line-height: 1.85;
 }
+.prose-nuxt h1 {
+  margin: 2.5rem 0 1.25rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgb(226 232 240);
+  font-size: 1.6rem;
+  font-weight: 700;
+  scroll-margin-top: 5rem;
+}
+.dark .prose-nuxt h1 { border-color: rgb(51 65 85); }
 .prose-nuxt h2 {
-  margin: 2rem 0 1rem;
+  margin: 2.25rem 0 1rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid #2563eb;
   font-size: 1.4rem;
   font-weight: 600;
   scroll-margin-top: 5rem;
@@ -215,17 +313,18 @@ useSeoMeta({
   scroll-margin-top: 5rem;
 }
 .prose-nuxt p {
-  margin: 0.75rem 0;
+  margin: 0.8rem 0;
   color: rgb(71 85 105);
 }
-.dark .prose-nuxt p {
-  color: rgb(203 213 225);
-}
+.dark .prose-nuxt p { color: rgb(203 213 225); }
 .prose-nuxt ul,
 .prose-nuxt ol {
-  margin: 0.75rem 0;
+  margin: 0.8rem 0;
   padding-left: 1.5rem;
+  color: rgb(71 85 105);
 }
+.dark .prose-nuxt ul,
+.dark .prose-nuxt ol { color: rgb(203 213 225); }
 .prose-nuxt ul { list-style: disc; }
 .prose-nuxt ol { list-style: decimal; }
 .prose-nuxt li { margin: 0.35rem 0; }
@@ -235,23 +334,29 @@ useSeoMeta({
   text-underline-offset: 3px;
 }
 .prose-nuxt blockquote {
-  margin: 1rem 0;
-  border-left: 3px solid #2563eb;
-  padding: 0.25rem 0 0.25rem 1rem;
-  color: rgb(100 116 139);
-  background: rgb(248 250 252);
+  margin: 1.25rem 0;
+  border-left: 3px solid #0ea5e9;
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 0.75rem 1rem;
+  color: rgb(51 65 85);
+  background: rgb(240 249 255);
 }
 .dark .prose-nuxt blockquote {
-  background: rgb(30 41 59);
+  color: rgb(186 230 253);
+  background: rgb(12 42 66 / 0.6);
 }
+.prose-nuxt blockquote p { margin: 0.35rem 0; color: inherit; }
 .prose-nuxt pre {
   margin: 1.25rem 0;
   padding: 1rem;
+  border: 1px solid rgb(226 232 240);
   border-radius: 0.75rem;
   overflow-x: auto;
   font-size: 0.85rem;
   line-height: 1.6;
+  box-shadow: 0 4px 16px -8px rgb(15 23 42 / 0.25);
 }
+.dark .prose-nuxt pre { border-color: rgb(51 65 85); }
 .prose-nuxt code {
   font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
 }
@@ -260,28 +365,44 @@ useSeoMeta({
   border-radius: 0.375rem;
   background: rgb(241 245 249);
   font-size: 0.85em;
+  color: #be185d;
 }
 .dark .prose-nuxt :not(pre) > code {
   background: rgb(30 41 59);
+  color: rgb(244 114 182);
 }
 .prose-nuxt table {
+  display: block;
   width: 100%;
-  margin: 1rem 0;
+  margin: 1.25rem 0;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  overflow-x: auto;
+  font-size: 0.88rem;
 }
 .prose-nuxt th,
 .prose-nuxt td {
   border: 1px solid rgb(226 232 240);
-  padding: 0.5rem 0.75rem;
+  padding: 0.55rem 0.8rem;
   text-align: left;
 }
-.dark .prose-nuxt th,
-.dark .prose-nuxt td {
-  border-color: rgb(51 65 85);
+.prose-nuxt th {
+  background: rgb(248 250 252);
+  font-weight: 600;
+  white-space: nowrap;
 }
+.dark .prose-nuxt th,
+.dark .prose-nuxt td { border-color: rgb(51 65 85); }
+.dark .prose-nuxt th { background: rgb(30 41 59); }
+.prose-nuxt tbody tr:hover { background: rgb(37 99 235 / 0.04); }
 .prose-nuxt img {
   margin: 1rem 0;
   border-radius: 0.75rem;
+  box-shadow: 0 8px 24px -12px rgb(15 23 42 / 0.35);
 }
+.prose-nuxt hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px dashed rgb(203 213 225);
+}
+.dark .prose-nuxt hr { border-color: rgb(51 65 85); }
 </style>

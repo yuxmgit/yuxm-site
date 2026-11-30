@@ -15,8 +15,8 @@ from app.models.user import SiteSetting, User
 
 DEFAULT_SETTINGS = {
     "site_name": "虞先森的技术站",
-    "seo_description": "技术教程站：Redis 集群、MySQL 主从、Jenkins、Docker、JWT、OAuth2、Python 框架实战。",
-    "hero_intro": "写教程，也在跑教程。本站自身架构即教程的最佳示例：Nuxt3 + FastAPI + Redis 黑名单踢下线 + Docker + Jenkins。",
+    "seo_description": "零基础技术教程站：Redis 集群、MySQL 主从、Jenkins、Docker、消息队列（RabbitMQ/Kafka/RocketMQ）、JWT、OAuth2、Python 框架实战。",
+    "hero_intro": "写教程，也在跑教程。本站自身架构即教程的最佳示例：Nuxt3 + FastAPI + Redis 黑名单踢下线 + Docker + Jenkins；消息队列大章配 Python + Docker 一键实验。",
     "announcement": "",
     "icp": "",
     "github_url": "https://github.com/yuxiangming",

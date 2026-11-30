@@ -5,6 +5,14 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/content', '@nuxtjs/tailwindcss'],
 
+  // @nuxtjs/tailwindcss 默认注入的 tailwindcss/nesting 在 Tailwind 3.4 + Nuxt 4 下
+  // 解析失败会产生 NUXT_B7027 警告；本站 CSS 未使用原生嵌套，直接关闭即可。
+  postcss: {
+    plugins: {
+      'tailwindcss/nesting': false
+    }
+  },
+
   // 内容配置（@nuxt/content v3）：集合定义见 content.config.ts
   content: {
     build: {

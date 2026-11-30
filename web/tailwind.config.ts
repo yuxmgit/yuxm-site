@@ -32,13 +32,27 @@ export default <Partial<Config>>{
         sans: ['PingFang SC', 'Microsoft YaHei', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace']
       },
+      boxShadow: {
+        soft: '0 2px 8px -2px rgb(15 23 42 / 0.08), 0 8px 24px -8px rgb(15 23 42 / 0.10)',
+        glow: '0 0 0 1px rgb(37 99 235 / 0.12), 0 12px 32px -12px rgb(37 99 235 / 0.35)'
+      },
       animation: {
-        'fade-in': 'fadeIn 0.4s ease-out both'
+        'fade-in': 'fadeIn 0.4s ease-out both',
+        'fade-in-up': 'fadeInUp 0.5s ease-out both',
+        'progress-glow': 'progressGlow 2s ease-in-out infinite'
       },
       keyframes: {
         fadeIn: {
           '0%': { opacity: '0', transform: 'translateY(8px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' }
+        },
+        fadeInUp: {
+          '0%': { opacity: '0', transform: 'translateY(14px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' }
+        },
+        progressGlow: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.65' }
         }
       }
     }

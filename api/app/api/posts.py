@@ -13,7 +13,12 @@ from app.core.database import get_db
 from app.core.deps import get_admin_user
 from app.models.article import Article
 
-VALID_CATEGORIES = {"redis-cluster", "mysql", "jenkins", "docker", "jwt", "oauth2", "python-frameworks", "site"}
+# 与前端 web/composables/useCategories.ts 的 CATEGORIES 键保持一致；
+# 新增分类需同时改这两处，否则后台在线文章会被 400 拒绝。
+VALID_CATEGORIES = {
+    "redis-cluster", "mysql", "jenkins", "docker", "jwt", "oauth2",
+    "python-frameworks", "git", "mq", "site",
+}
 
 
 def serialize_article(row: Article, include_content: bool = False) -> dict:

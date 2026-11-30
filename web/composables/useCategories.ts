@@ -15,7 +15,9 @@ export const CATEGORIES: CategoryMeta[] = [
   { key: 'jwt', name: 'JWT', description: '无状态登录、双 token、黑名单踢下线', icon: 'Key', color: '#10B981' },
   { key: 'oauth2', name: 'OAuth2', description: '授权码模式、GitHub/Gitee 登录、OIDC', icon: 'Shield', color: '#8B5CF6' },
   { key: 'python-frameworks', name: 'Python 框架', description: 'FastAPI / Flask / Django 对比实战', icon: 'Code', color: '#0EA5E9' },
-  { key: 'git', name: 'Git 实战', description: '常用命令、分支合并两种方式、分支分配模型、GitHub 练习仓库', icon: 'GitBranch', color: '#F05032' }
+  { key: 'git', name: 'Git 实战', description: '常用命令、分支合并两种方式、分支分配模型、GitHub 练习仓库', icon: 'GitBranch', color: '#F05032' },
+  { key: 'mq', name: '消息队列', description: 'RabbitMQ / Kafka / RocketMQ 零基础大章、Python + Docker 动手实验', icon: 'Inbox', color: '#F97316' },
+  // 新增 category 时：① 在 content/<key>/ 放 Markdown；② 在此登记；③ 同步 api/app/api/posts.py 的 VALID_CATEGORIES
 ]
 
 export function getCategory(key: string): CategoryMeta | undefined {
@@ -38,7 +40,8 @@ export const SERIES: SeriesMeta[] = [
   { key: 'auth-state-lab', category: 'jwt', title: '登录状态与踢下线·0基础', description: '用大白话讲清状态存储、JWT 踢人机制' },
   { key: 'redis-reliability-lab', category: 'redis-cluster', title: 'Redis 可靠性与集群实录', description: '数据可靠性阶梯 + 3主3从故障转移实录' },
   { key: 'deploy-in-action', category: 'docker', title: '本站部署实录', description: '从裸机到全栈上线：每条命令带注释，含 Redis Cluster 与 MySQL 主从配置详解' },
-  { key: 'git-in-action', category: 'git', title: 'Git 命令实战入门', description: '常用命令、merge/rebase 两种合并、main/develop/release 分支分配、GitHub 练习仓库' }
+  { key: 'git-in-action', category: 'git', title: 'Git 命令实战入门', description: '常用命令、merge/rebase 两种合并、main/develop/release 分支分配、GitHub 练习仓库' },
+  { key: 'mq-in-action', category: 'mq', title: '消息队列三驾马车·0基础', description: 'RabbitMQ、Kafka、RocketMQ 大章：生动比喻、三款对比、Python + Docker 动手实验室' }
 ]
 
 export function getSeries(key: string): SeriesMeta | undefined {

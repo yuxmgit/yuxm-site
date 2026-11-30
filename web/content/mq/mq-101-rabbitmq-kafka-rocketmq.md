@@ -1,15 +1,15 @@
 ---
 title: "01 · 消息队列大章：RabbitMQ、Kafka、RocketMQ 三驾马车"
-description: "零基础入门消息队列：为什么需要它、三大主流产品各自怎么工作、三款横向对比与选型，看完能选、能跑、能答面试。"
+description: "零基础入门消息队列：为什么需要它、三大主流产品各自怎么工作、三款横向对比与选型；附 examples/mq/ 下 Python + Docker 一键可跑实验，看完能选、能跑、能答面试。"
 category: mq
 series: mq-in-action
 seriesOrder: 1
-tags: ["消息队列", "RabbitMQ", "Kafka", "RocketMQ", "选型"]
+tags: ["消息队列", "RabbitMQ", "Kafka", "RocketMQ", "选型", "Python", "Docker"]
 date: 2026-11-30
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
 
-> 本章是纯教学大章，不依赖项目代码，但结尾的动手实验全部可以用 Docker 在本机跑起来。
+> 本章是零基础大章，配套代码在仓库 `examples/mq/` 目录：`docker-compose.yml` 一键拉起三套环境，三个 Python 脚本把同一套订单场景在三款 MQ 上各跑一遍。全章分 3 块（RabbitMQ / Kafka / RocketMQ）+ 横向对比 + 动手实验室。
 
 ## 1.0 为什么会有消息队列这个东西
 
@@ -75,7 +75,7 @@ sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 
 ---
 
-# 第一块 · RabbitMQ：最贴心的老牌邮局
+## 第一块 · RabbitMQ：最贴心的老牌邮局
 
 ## 1.2 它是什么
 
@@ -129,7 +129,7 @@ RabbitMQ 的 TTL + 死信组合可以做出延迟队列（或装 `rabbitmq_delay
 
 ---
 
-# 第二块 · Kafka：吞吐怪兽，分布式「流水账」
+## 第二块 · Kafka：吞吐怪兽，分布式「流水账」
 
 ## 2.1 它是什么
 
@@ -183,7 +183,7 @@ order-events ──────┼─ Group「数据仓库」─▶ 数仓同步
 
 ---
 
-# 第三块 · RocketMQ：Java 人的集大成者
+## 第三块 · RocketMQ：Java 人的集大成者
 
 ## 3.1 它是什么
 
@@ -245,7 +245,7 @@ Producer ──▶ NameServer（轻量注册中心，知道 Broker 都活着）
 
 ### 能力对比总表
 
-| 维度 | RabbitMQ 🐰 | Kafka 🌊 | RocketMQ 🚀 |
+| 维度 | RabbitMQ | Kafka | RocketMQ |
 | --- | --- | --- | --- |
 | **出身** | 2007，Pivotal/社区 | LinkedIn，大数据系 | 阿里巴巴，电商系 |
 | **开发语言** | Erlang | Scala + Java | Java |
@@ -278,8 +278,9 @@ Producer ──▶ NameServer（轻量注册中心，知道 Broker 都活着）
 | Java 团队、想出问题时自己能看源码 | **RocketMQ** | 纯 Java，排查门槛低 |
 | 不知道选啥、量不大、想快点上线 | **RabbitMQ** | 拎包入住 |
 
-> 一句总结流传很广的江湖话术：
-> **「要路由选 Rabbit，要吞吐选 Kafka，要电商全家桶选 RocketMQ。」**
+::callout{type="tip" title="选型金句"}
+流传很广的一句江湖话术：**「要路由选 Rabbit，要吞吐选 Kafka，要电商全家桶选 RocketMQ。」**
+::
 
 ### 三款哲学差异（面试加分项）
 
@@ -293,56 +294,298 @@ Producer ──▶ NameServer（轻量注册中心，知道 Broker 都活着）
 
 ---
 
-## 5 亲手玩一玩：一条 Docker 命令各拉起一个
+## 5 环境准备：一条命令拉起三套 MQ
 
-先确保 Docker 可用，然后在 PowerShell 里执行：
+本章所有实验的配套代码都在仓库的 `examples/mq/` 目录，一共 5 个文件：
 
-```powershell
-# ===== RabbitMQ（管理界面自带，端口 15672）=====
-docker run -d --name my-rabbit -p 5672:5672 -p 15672:15672 rabbitmq:3-management
-# 浏览器打开 http://localhost:15672  guest/guest 登录
-# 界面里手动建一个队列，再从界面「Publish message」发一条，
-# 再点进队列「Get Message」取出来——5 分钟体验完整邮局流程
+| 文件 | 作用 |
+| --- | --- |
+| `docker-compose.yml` | 一条命令拉起 RabbitMQ + Kafka + RocketMQ（官方镜像与端口） |
+| `requirements.txt` | 三个 Python 客户端依赖 |
+| `rabbitmq_demo.py` | 订单事件路由分发 + 手动 Ack |
+| `kafka_demo.py` | 分区 / offset / 消费者组 |
+| `rocketmq_demo.py` | 普通消息 + 原生定时消息 + SimpleConsumer |
 
-# ===== Kafka（单机 KRaft 模式，无需 ZooKeeper）=====
-docker run -d --name my-kafka -p 9092:9092 `
-  -e KAFKA_NODE_ID=1 `
-  -e KAFKA_PROCESS_ROLES=broker,controller `
-  -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093 `
-  -e KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093 `
-  -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER `
-  -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 `
-  apache/kafka:latest
+在项目根目录执行（Windows PowerShell / Linux / macOS 均可）：
 
-# 开个终端当生产者，敲几行字发出去：
-docker exec -it my-kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic demo
-# 另开一个终端当消费者，就能看到刚才发的字：
-docker exec -it my-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic demo --from-beginning
-# --from-beginning 就是「从流水账第一页开始读」，体会 offset 回溯
-
-# ===== RocketMQ（NameServer + Broker 两个容器）=====
-docker run -d --name rmqnamesrv -p 9876:9876 apache/rocketmq:5.3.1 sh mqnamesrv
-docker run -d --name rmqbroker -p 10911:10911 -p 10909:10909 `
-  -e "NAMESRV_ADDR=host.docker.internal:9876" `
-  apache/rocketmq:5.3.1 sh mqbroker -n host.docker.internal:9876
-
-# 用自带工具发一条延迟消息（延迟级别 3 = 等待 10 秒送达）：
-docker exec -it rmqbroker sh mqadmin sendMessage `
-  -n host.docker.internal:9876 -t DemoTopic -p "hello rocket" `
-  -d 3   # 看着它 10 秒后才被消费，体会原生延迟消息
+```bash
+docker compose -f examples/mq/docker-compose.yml up -d
+pip install -r examples/mq/requirements.txt
+docker compose -f examples/mq/docker-compose.yml ps
 ```
 
-玩完清理：
+端口速查：
 
-```powershell
-docker rm -f my-rabbit my-kafka rmqnamesrv rmqbroker
+| 服务 | 端口 | 谁要用 |
+| --- | --- | --- |
+| RabbitMQ AMQP / 管理界面 | `5672` / `15672` | `pika` 连 5672；浏览器开 `http://localhost:15672`（guest/guest） |
+| Kafka bootstrap | `9092` | `kafka-python` 连这里，KRaft 单机模式无需 ZooKeeper |
+| RocketMQ NameServer / Proxy gRPC | `9876` / `8081` | Python SDK 的 `endpoints` 填 `localhost:8081` |
+
+::callout{type="warning" title="第一次启动 RocketMQ 要等一会儿"}
+NameServer → Broker → Proxy 是依次起来的，大约 30 秒。若 Python 报连接失败，先执行 `docker compose -f examples/mq/docker-compose.yml logs proxy` 看看。
+::
+
+实验结束清理（不会残留任何数据卷）：
+
+```bash
+docker compose -f examples/mq/docker-compose.yml down
 ```
-
-**推荐实验顺序**：先玩 RabbitMQ 的管理界面（最直观），再玩 Kafka 的 console 生产/消费（最像「流水账」），最后玩 RocketMQ 的延迟消息（最容易感受到「业务级特性」）。三个都摸过一遍，三款差异就不是纸上谈兵了。
 
 ---
 
-## 6 小结与动手任务
+## 6 动手实验室：一个订单场景，三份 Python 代码
+
+光看表格记不住，我们用一个**贯穿到底的具体例子**把三款 MQ 全部跑一遍。
+
+**场景**：用户下单后，订单服务产生 3 个事件：
+
+```
+订单 1001 创建(order.created) → 订单 1001 支付(order.paid) → 订单 1002 创建(order.created)
+```
+
+下游有 3 个苦力：**发邮件服务、加积分服务、审计台**。三款 MQ 用同一个场景，但分工方式完全不同——这正是它们差异的最佳对照。
+
+### 6.1 RabbitMQ：邮局按地址分拣（路由 + Ack）
+
+**设计**：建一个 `topic` 交换机 `order.exchange`，三个队列按「地址规则」绑定：
+
+```
+order.created ──▶ mail.queue     （只有下单才发邮件）
+order.created ──▶ points.queue   （只有下单才加积分）
+order.#       ──▶ audit.queue    （审计台收全部订单事件，# 是通配符）
+```
+
+完整代码 `examples/mq/rabbitmq_demo.py`：
+
+```python
+import json
+import time
+import pika
+
+EXCHANGE = "order.exchange"
+BINDINGS = {
+    "mail.queue": "order.created",
+    "points.queue": "order.created",
+    "audit.queue": "order.#",
+}
+EVENTS = [
+    ("order.created", {"order_id": "1001", "event": "created"}),
+    ("order.paid",    {"order_id": "1001", "event": "paid"}),
+    ("order.created", {"order_id": "1002", "event": "created"}),
+]
+
+def connect():
+    return pika.BlockingConnection(pika.ConnectionParameters(
+        host="localhost", port=5672,
+        credentials=pika.PlainCredentials("guest", "guest")))
+
+def declare_topology(channel):
+    channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
+    for queue, key in BINDINGS.items():
+        channel.queue_declare(queue=queue, durable=True)
+        channel.queue_bind(exchange=EXCHANGE, queue=queue, routing_key=key)
+
+def produce():
+    with connect() as conn:
+        channel = conn.channel()
+        declare_topology(channel)
+        for routing_key, payload in EVENTS:
+            channel.basic_publish(
+                exchange=EXCHANGE, routing_key=routing_key,
+                body=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                properties=pika.BasicProperties(delivery_mode=2))  # 消息持久化
+            print(f"[寄件] {routing_key} -> {payload}")
+
+def consume(queue):
+    with connect() as conn:
+        channel = conn.channel()
+        declare_topology(channel)
+        def on_message(ch, method, properties, body):
+            print(f"[处理] {method.routing_key} -> {json.loads(body)}")
+            time.sleep(0.3)                          # 假装在处理业务
+            ch.basic_ack(delivery_tag=method.delivery_tag)  # 手动回执
+            print("[回执] 已 Ack，邮局可以删掉这条")
+        channel.basic_qos(prefetch_count=1)         # 一次只派一条，能者多劳
+        channel.basic_consume(queue=queue, on_message_callback=on_message, auto_ack=False)
+        channel.start_consuming()
+```
+
+跑起来（**开两个终端**，先消费后生产，边发边看）：
+
+```bash
+# 终端 A：邮件服务上线等着收
+python examples/mq/rabbitmq_demo.py consume --queue mail.queue
+
+# 终端 B：寄件人一次性发 3 条
+python examples/mq/rabbitmq_demo.py produce
+```
+
+**你会看到**：`mail.queue` 只收到 2 条 `order.created`，`order.paid` 被分拣台直接跳过了。再把 `--queue` 换成 `audit.queue` 重跑一次，3 条全在——**同一批消息，不同格子收到不同内容**，这就是 RabbitMQ 路由的威力。
+
+::callout{type="tip" title="动手加深：亲眼看见 Ack 防丢"}
+在消费者处理中把 `basic_ack` 注释掉，跑一次后按 `Ctrl+C` 杀掉消费者，再去管理界面看 `Unacked` / `Ready` 数量——消息会被重新投递。这就是「签收回执」防丢的机制。
+::
+
+### 6.2 Kafka：一本账，多个部门各读各的（offset + Group）
+
+**设计**：不分拣，10 条事件全部追加到 `order-events` 这本流水账；用 `key="user-42"` 保证同一用户的事件落在同一个 Partition（分区内有序）；不同消费者组各自持有自己的书签（offset）。
+
+完整代码 `examples/mq/kafka_demo.py`：
+
+```python
+import json
+import time
+from kafka import KafkaConsumer, KafkaProducer
+
+TOPIC = "order-events"
+BOOTSTRAP = "localhost:9092"
+
+def produce():
+    producer = KafkaProducer(
+        bootstrap_servers=BOOTSTRAP,
+        value_serializer=lambda v: json.dumps(v, ensure_ascii=False).encode("utf-8"),
+        key_serializer=lambda k: k.encode("utf-8"))
+    for i in range(10):
+        event = {"order_id": f"100{i}", "event": "created" if i % 2 == 0 else "paid", "seq": i}
+        meta = producer.send(TOPIC, key="user-42", value=event).get(timeout=10)
+        print(f"[写账] partition={meta.partition} offset={meta.offset} {event}")
+    producer.flush()
+
+def consume(group):
+    consumer = KafkaConsumer(
+        TOPIC, bootstrap_servers=BOOTSTRAP, group_id=group,
+        auto_offset_reset="earliest",   # 新组从第一页开始读
+        enable_auto_commit=False,       # 处理完再手动推进书签
+        value_deserializer=lambda b: json.loads(b.decode("utf-8")),
+        consumer_timeout_ms=5000)
+    for record in consumer:
+        print(f"[处理] partition={record.partition} offset={record.offset} value={record.value}")
+        time.sleep(0.2)
+        consumer.commit()               # 提交 offset（书签）
+        print(f"[书签] {group} 推进到 {record.offset + 1}")
+    consumer.close()
+```
+
+跑起来：
+
+```bash
+python examples/mq/kafka_demo.py produce
+
+# 第一个「部门」：全量读 10 条
+python examples/mq/kafka_demo.py consume --group mail-group
+
+# 第二个「部门」：同样全量读 10 条，互不影响
+python examples/mq/kafka_demo.py consume --group audit-group
+
+# 第一个组再读一次：没有新消息了（书签已经翻到末尾）
+python examples/mq/kafka_demo.py consume --group mail-group
+```
+
+**你会看到**：所有 10 条的 `partition` 完全相同（因为 key 相同），offset 从 0 递增到 9；两个组各自读到全量 10 条；同组第二次运行读不到旧消息。**消息读完并没有消失**——这正是「日志」和「队列」的分水岭。
+
+::callout{type="tip" title="动手加深：倒带重放"}
+把 `auto_offset_reset` 改成 `"latest"`，用一个新的 group 名在 `produce` 之后再启动，只能读到之后新写的记录；再换回 `"earliest"`，又可以从头倒带。这种「重放」能力是 Kafka 做实时数仓 / 回溯的根基。
+::
+
+### 6.3 RocketMQ：订单超时关闭（原生定时消息 + Ack）
+
+**设计**：5.x 的 gRPC Proxy 让 Python 也能用官方 SDK；发一条「10 秒后才可见」的定时消息，演示电商最常用的「30 分钟未支付自动关闭」。
+
+先建 Topic 和消费组（一次性）：
+
+```bash
+docker exec mq-lab-broker sh mqadmin updatetopic -t order-topic -c DefaultCluster -n mq-lab-namesrv:9876
+docker exec mq-lab-broker sh mqadmin updateSubGroup -g order-group -c DefaultCluster -n mq-lab-namesrv:9876
+```
+
+完整代码 `examples/mq/rocketmq_demo.py`：
+
+```python
+import time
+from rocketmq import ClientConfiguration, Credentials, Message, Producer, SimpleConsumer
+
+ENDPOINTS = "localhost:8081"   # gRPC Proxy 端口
+TOPIC = "order-topic"
+GROUP = "order-group"
+
+def config():
+    return ClientConfiguration(ENDPOINTS, Credentials())  # 本地无 ACL，传空即可
+
+def build_message(body, tag="order-event"):
+    msg = Message()
+    msg.topic = TOPIC
+    msg.body = body.encode("utf-8")
+    msg.tag = tag
+    msg.keys = "order-1001"
+    return msg
+
+def produce():
+    producer = Producer(config(), (TOPIC,))
+    producer.startup()
+    try:
+        print(producer.send(build_message("订单 1001 已创建")))
+    finally:
+        producer.shutdown()
+
+def delay():
+    producer = Producer(config(), (TOPIC,))
+    producer.startup()
+    try:
+        msg = build_message("订单 1001 十分钟未支付，请检查并关闭", tag="order-timeout")
+        msg.delivery_timestamp = int(time.time()) + 10   # 5.x：任意精度定时投递
+        print(f"[寄件] 现在 {time.strftime('%H:%M:%S')}，消息将在 10 秒后可见")
+        producer.send(msg)
+    finally:
+        producer.shutdown()
+
+def consume():
+    consumer = SimpleConsumer(config(), GROUP)
+    consumer.startup()
+    try:
+        consumer.subscribe(TOPIC)
+        while True:
+            messages = consumer.receive(32, 15)   # 长轮询，取走后 15 秒不可见
+            for msg in messages or []:
+                print(f"[处理] messageId={msg.message_id} body={msg.body.decode('utf-8')}")
+                consumer.ack(msg)                 # 手动 Ack
+    finally:
+        consumer.shutdown()
+```
+
+跑起来（同样开两个终端）：
+
+```bash
+# 终端 A：先让消费者盯着
+python examples/mq/rocketmq_demo.py consume
+
+# 终端 B：先发普通消息，再发定时消息
+python examples/mq/rocketmq_demo.py produce
+python examples/mq/rocketmq_demo.py delay
+```
+
+**你会看到**：普通消息立刻被打印；定时消息发出后终端 A 静默 10 秒，然后才出现。**一行 `delivery_timestamp` 就是业务级能力**——RabbitMQ 要插件 + TTL + 死信组合，Kafka 得自己造轮子，RocketMQ 原生就有。
+
+::callout{type="note" title="为什么本地要多起一个 Proxy 容器"}
+RocketMQ 5.x 的多语言客户端走 gRPC（`8081`），Java 老客户端才直连 NameServer（`9876`）。这是 5.x 与 4.x 最重要的架构变化，也是初学者最常踩的坑。
+::
+
+### 6.4 三份代码放一起看，差异一目了然
+
+| 观察点 | RabbitMQ 实验 | Kafka 实验 | RocketMQ 实验 |
+| --- | --- | --- | --- |
+| 发消息时写什么 | `exchange + routing_key` | `topic + key` | `topic + tag` |
+| 谁决定消息给谁 | **Broker**（Exchange 绑定规则） | **消费者**（自己订阅哪个 topic/group） | **Broker**（Topic/Tag 过滤） |
+| 消费完消息 | Ack 后删除 | 不删，只推进 offset | Ack 后标记已消费 |
+| 同一消息能被读几次 | 一次（取走即删） | 无限次（换 group 就行） | 组内一次，可配置重试 |
+| 这段演示最能说明 | 路由精细 | 重放与扩展 | 业务级特性（定时/事务） |
+| 对应生产场景 | 发邮件 / 发短信 / 解耦 | 埋点 / 日志 / 数仓 | 订单超时 / 支付对账 |
+
+照着跑完这 3 个实验，再回头看第 4 节的对比表，每一行你都能说出「哦，我亲眼见过」。
+
+---
+
+## 7 小结与动手任务
 
 - 消息队列解决三大问题：**解耦、异步、削峰填谷**；通用概念就 6 个词：生产者、Broker、队列、消费者、Ack、持久化；
 - **RabbitMQ = 邮局**：Exchange 四种路由、Ack 回执、死信队列，功能最全吞吐最低（万级），适合业务系统解耦；
@@ -352,8 +595,9 @@ docker rm -f my-rabbit my-kafka rmqnamesrv rmqbroker
 
 **动手任务**
 
-1. 用上面的 Docker 命令把 RabbitMQ 拉起来，在管理界面手动完成「建队列 → 发消息 → 收消息」，观察消息的 Ack 状态；
-2. 在 Kafka 里建一个 2 分区的 topic，开两个 consumer（同 group 和不同 group 各试一次），观察「分摊」和「广播」两种消费形态的区别；
-3. 用 RocketMQ 发一条延迟 10 秒的消息，用 `mqadmin` 或 Dashboard 观察它的生命周期（先不可见 → 到期可见）；
-4. 思考题 A：订单服务下单后要通知 5 个下游系统，其中短信服务经常挂。分别用三款 MQ 该怎么设计？哪个方案对「下游挂掉」最不敏感？（提示：想想谁的消息不会因为下游挂了就消失）
-5. 思考题 B：「消息重复消费」为什么不是 MQ 的锅？写一个消费端的幂等方案伪代码（提示：唯一消息 ID + 数据库唯一键 + 事务）。
+1. 用第 5 节的 Compose 把三套环境拉起来，在 `http://localhost:15672` 手动完成「建队列 → 发消息 → 收消息」，观察 Ack 状态；
+2. 在 `rabbitmq_demo.py` 里加一个 `sms.queue` 绑定到 `order.paid`，验证「只有支付事件才触发短信」；
+3. 在 Kafka 里把 `key` 改成按 `order_id` 哈希（不同 key），观察消息分散到多个 Partition 后**全局顺序不再保证**，但分区内仍有序；
+4. 用 `rocketmq_demo.py delay` 发一条 10 秒定时消息，把 `delivery_timestamp` 改成 60 秒，观察消费端等待时间的变化；
+5. 思考题 A：订单服务下单后要通知 5 个下游系统，其中短信服务经常挂。分别用三款 MQ 该怎么设计？哪个方案对「下游挂掉」最不敏感？（提示：想想谁的消息不会因为下游挂了就消失）
+6. 思考题 B：「消息重复消费」为什么不是 MQ 的锅？写一个消费端的幂等方案伪代码（提示：唯一消息 ID + 数据库唯一键 + 事务）。
