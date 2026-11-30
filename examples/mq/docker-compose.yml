@@ -1,12 +1,18 @@
 name: mq-lab
 
-# 消息队列动手实验室：一条命令拉起 RabbitMQ / Kafka / RocketMQ 三套环境
+# 消息队列动手实验室：一条命令拉起 RabbitMQ / Kafka / RocketMQ 三套环境（含可视化界面）
 # 用法：docker compose -f examples/mq/docker-compose.yml up -d
 # 详细教程见 web/content/mq/mq-101-rabbitmq-kafka-rocketmq.md 第 7 节
+#
+# 可视化界面速查：
+#   RabbitMQ  http://localhost:15672  guest/guest
+#   Kafka     http://localhost:8082   （kafka-ui，容器内走 kafka:29092）
+#   RocketMQ  http://localhost:8180   （rocketmq-dashboard）
 services:
   rabbitmq:
     image: rabbitmq:3.13-management
     container_name: mq-lab-rabbit
+    restart: unless-stopped
     ports:
       - "5672:5672"    # AMQP 协议，Python pika 连这里
       - "15672:15672"  # 管理界面 http://localhost:15672  guest/guest
@@ -22,16 +28,20 @@ services:
   kafka:
     image: apache/kafka:3.9.0
     container_name: mq-lab-kafka
+    restart: unless-stopped
     ports:
-      - "9092:9092"    # bootstrap-server，kafka-python 连这里
+      - "9092:9092"    # bootstrap-server，本机 kafka-python 连这里
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller          # KRaft 单机模式，不需要 ZooKeeper
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
-      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      # 双 listener：9092 给本机客户端（advertise localhost），29092 给 compose 网络里的
+      # 容器客户端（kafka-ui 等，advertise kafka:29092）。否则 UI 拿到 localhost 地址
+      # 会去连它自己，报 "Connection to node 1 could not be established"
+      KAFKA_LISTENERS: PLAINTEXT://:9092,PLAINTEXT_INTERNAL://:29092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://kafka:29092
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
@@ -43,10 +53,25 @@ services:
       timeout: 10s
       retries: 10
 
+  # Kafka 可视化界面：http://localhost:8082
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: mq-lab-kafka-ui
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: mq-lab
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092   # 走容器内部 listener
+      DYNAMIC_CONFIG_ENABLED: "true"
+    depends_on:
+      - kafka
+
   # ---- RocketMQ 5.x 官方 Compose 结构：NameServer + Broker + gRPC Proxy ----
   namesrv:
     image: apache/rocketmq:5.3.2
     container_name: mq-lab-namesrv
+    restart: unless-stopped
     ports:
       - "9876:9876"
     command: sh mqnamesrv
@@ -54,6 +79,7 @@ services:
   broker:
     image: apache/rocketmq:5.3.2
     container_name: mq-lab-broker
+    restart: unless-stopped
     ports:
       - "10909:10909"
       - "10911:10911"
@@ -67,13 +93,26 @@ services:
   proxy:
     image: apache/rocketmq:5.3.2
     container_name: mq-lab-proxy
+    restart: on-failure
     ports:
-      - "8080:8080"
+      - "18080:8080"   # 主机 8080 已被 Jenkins 占用，改映射到 18080（gRPC 客户端实际连的是 8081）
       - "8081:8081"    # gRPC 接入点，Python SDK 的 endpoints 填 localhost:8081
     environment:
       NAMESRV_ADDR: mq-lab-namesrv:9876
     depends_on:
       - broker
       - namesrv
-    restart: on-failure
     command: sh mqproxy
+
+  # RocketMQ 可视化界面：http://localhost:8180
+  rocketmq-dashboard:
+    image: apacherocketmq/rocketmq-dashboard:latest
+    container_name: mq-lab-dashboard
+    restart: unless-stopped
+    ports:
+      - "8180:8080"
+    environment:
+      JAVA_OPTS: "-Drocketmq.namesrv.addr=namesrv:9876"
+    depends_on:
+      - namesrv
+      - broker

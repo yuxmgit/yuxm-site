@@ -18,7 +18,10 @@ DEFAULT_SETTINGS = {
     "seo_description": "零基础技术教程站：Redis 集群、MySQL 主从、Jenkins、Docker、消息队列（RabbitMQ/Kafka/RocketMQ）、JWT、OAuth2、Python 框架实战。",
     "hero_intro": "写教程，也在跑教程。本站自身架构即教程的最佳示例：Nuxt3 + FastAPI + Redis 黑名单踢下线 + Docker + Jenkins；消息队列大章配 Python + Docker 一键实验。",
     "announcement": "",
+    # 备案信息：后台「站点设置 → 备案信息」填写后，首页底部自动展示
     "icp": "",
+    "police": "",  # 公安网备展示文案，如：京公网安备 11010802036736号
+    "police_code": "",  # 公安部查询编号；留空时前台自动从文案提取数字
     "github_url": "https://github.com/yuxiangming",
     "gitee_url": "https://gitee.com/yuxiangming",
 }

@@ -11,9 +11,12 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.constants import mask_sensitive
 from app.core.database import get_db
 from app.core.deps import get_current_user, get_optional_user
+from app.core.redis_client import get_redis
 from app.models.community import Comment, Favorite, Like, Note
+from app.models.extend import CommentLike
 from app.models.user import User
 
 router = APIRouter(prefix="/interactive", tags=["interactive"])
@@ -21,6 +24,9 @@ router = APIRouter(prefix="/interactive", tags=["interactive"])
 SLUG_MAX = 256
 COMMENT_MAX = 500
 NOTE_MAX = 20000
+# 发评限流：每用户每 60 秒最多 5 条（Redis 固定窗口）
+COMMENT_RATE_LIMIT = 5
+COMMENT_RATE_WINDOW = 60
 
 
 def _check_slug(slug: str) -> None:
@@ -39,6 +45,35 @@ class CommentCreateRequest(BaseModel):
 
 class NoteSaveRequest(BaseModel):
     content: str = Field(max_length=NOTE_MAX)
+
+
+# ---------------- 评论点赞 ----------------
+# 注意：必须注册在 /{slug:path} 通配路由之前，否则 POST /comments/{id}/like
+# 会被 /{slug:path}/like 误捕获（slug="comments/{id}"）。
+
+
+@router.post("/comments/{comment_id}/like")
+async def comment_like(
+    comment_id: int,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """评论点赞/取消（幂等切换）。"""
+    comment = await db.get(Comment, comment_id)
+    if comment is None or comment.is_deleted:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "评论不存在")
+    existing = await db.scalar(
+        select(CommentLike).where(CommentLike.comment_id == comment_id, CommentLike.user_id == user.id)
+    )
+    if existing:
+        await db.delete(existing)
+        liked = False
+    else:
+        db.add(CommentLike(comment_id=comment_id, user_id=user.id))
+        liked = True
+    await db.commit()
+    likes = await db.scalar(select(func.count()).select_from(CommentLike).where(CommentLike.comment_id == comment_id)) or 0
+    return {"code": 0, "message": "ok", "data": {"liked": liked, "likes": likes}}
 
 
 # ---------------- 点赞 / 收藏 ----------------
@@ -130,6 +165,28 @@ async def comment_list(
         .order_by(Comment.created_at.asc(), Comment.id.asc())
     )
     rows = result.all()
+    # 评论点赞数 + 本人是否已赞（一次聚合查询，避免 N+1）
+    comment_ids = [c.id for c, _ in rows]
+    like_counts: dict[int, int] = {}
+    liked_set: set[int] = set()
+    if comment_ids:
+        count_rows = (
+            await db.execute(
+                select(CommentLike.comment_id, func.count())
+                .where(CommentLike.comment_id.in_(comment_ids))
+                .group_by(CommentLike.comment_id)
+            )
+        ).all()
+        like_counts = {cid: int(cnt) for cid, cnt in count_rows}
+        if user is not None:
+            mine = (
+                await db.execute(
+                    select(CommentLike.comment_id).where(
+                        CommentLike.comment_id.in_(comment_ids), CommentLike.user_id == user.id
+                    )
+                )
+            ).scalars().all()
+            liked_set = set(mine)
     items: dict[int, dict] = {}
     roots: list[dict] = []
     total = 0
@@ -144,6 +201,8 @@ async def comment_list(
             "created_at": comment.created_at.isoformat(),
             "user": {"id": comment.user_id, "nickname": nickname or f"用户{comment.user_id}", "avatar": avatar},
             "can_delete": bool(user and (user.id == comment.user_id or user.role == "admin")) and not comment.is_deleted,
+            "likes": like_counts.get(comment.id, 0),
+            "liked_by_me": comment.id in liked_set,
             "replies": [],
         }
         items[comment.id] = item
@@ -165,11 +224,23 @@ async def comment_create(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    """发表评论 / 回复（parent_id 指向根评论，最多两层）。"""
+    """发表评论 / 回复（parent_id 指向根评论，最多两层）；限流 + 敏感词掩码。"""
     _check_slug(slug)
     content = body.content.strip()
     if not content:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "评论内容不能为空")
+
+    # 频率限制：Redis 固定窗口计数
+    redis = get_redis()
+    rate_key = f"ratelimit:comment:{user.id}"
+    count = await redis.incr(rate_key)
+    if count == 1:
+        await redis.expire(rate_key, COMMENT_RATE_WINDOW)
+    if count > COMMENT_RATE_LIMIT:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "评论太频繁，请稍后再试")
+
+    # 敏感词掩码（不拒绝发表，替换为 *）
+    content, _hits = mask_sensitive(content)
 
     parent_id = None
     if body.parent_id is not None:
@@ -314,6 +385,27 @@ async def my_notes(
         "message": "ok",
         "data": [
             {"slug": slug, "excerpt": (content or "").strip()[:120], "updated_at": updated_at.isoformat()}
+            for slug, content, updated_at in result.all()
+        ],
+    }
+
+
+@router.get("/my/notes/export")
+async def my_notes_export(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """导出全部笔记（完整内容，前端组装 Markdown 文件下载）。"""
+    result = await db.execute(
+        select(Note.slug, Note.content, Note.updated_at)
+        .where(Note.user_id == user.id)
+        .order_by(Note.updated_at.desc())
+    )
+    return {
+        "code": 0,
+        "message": "ok",
+        "data": [
+            {"slug": slug, "content": content, "updated_at": updated_at.isoformat()}
             for slug, content, updated_at in result.all()
         ],
     }

@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     app_port: int = 8000
     frontend_origin: str = "http://localhost:3000"
 
+    # 上传：本地磁盘存储（生产环境建议挂卷或换对象存储）
+    upload_dir: str = "uploads"
+    upload_max_mb: int = 10
+
     # MySQL
     mysql_host: str = "127.0.0.1"
     mysql_port: int = 3306

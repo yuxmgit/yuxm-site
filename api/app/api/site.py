@@ -36,3 +36,22 @@ async def get_site_settings(db: AsyncSession) -> dict:
 async def site_settings(db: AsyncSession = Depends(get_db)) -> dict:
     data = await get_site_settings(db)
     return {"code": 0, "message": "ok", "data": data}
+
+
+@router.get("/links")
+async def friendly_links(db: AsyncSession = Depends(get_db)) -> dict:
+    """启用的友情链接（页脚展示，按 sort 升序）。"""
+    from app.models.extend import FriendlyLink
+
+    rows = (
+        await db.execute(
+            select(FriendlyLink)
+            .where(FriendlyLink.enabled.is_(True))
+            .order_by(FriendlyLink.sort.asc(), FriendlyLink.id.asc())
+        )
+    ).scalars().all()
+    return {
+        "code": 0,
+        "message": "ok",
+        "data": [{"id": r.id, "name": r.name, "url": r.url, "logo": r.logo} for r in rows],
+    }

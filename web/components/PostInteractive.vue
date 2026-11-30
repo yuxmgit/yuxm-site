@@ -1,9 +1,13 @@
 <script setup lang="ts">
-// 文章互动区：点赞 / 收藏 / 评论（一层回复）/ 个人笔记（私有）
+// 文章互动区：点赞 / 收藏 / 评论（一层回复 + 评论点赞）/ 个人笔记（私有）
 // 未登录时点击互动按钮唤起登录弹窗；所有数据以文章 slug 为键
-import { Bookmark, Heart, Loader2, MessageSquare, NotebookPen, Send, Trash2 } from 'lucide-vue-next'
+// mode="guestbook" 时复用评论体系作为留言板（隐藏点赞/收藏/笔记）
+import { Bookmark, Heart, Loader2, MessageSquare, NotebookPen, Send, ThumbsUp, Trash2 } from 'lucide-vue-next'
 
-const props = defineProps<{ slug: string }>()
+const props = withDefaults(defineProps<{
+  slug: string
+  mode?: 'article' | 'guestbook'
+}>(), { mode: 'article' })
 
 const config = useRuntimeConfig()
 const { isLoggedIn, authFetch, open } = useAuth()
@@ -43,6 +47,8 @@ interface CommentItem {
   created_at: string
   user: { id: number; nickname: string; avatar: string }
   can_delete: boolean
+  likes?: number
+  liked_by_me?: boolean
   replies: CommentItem[]
 }
 const comments = ref<CommentItem[]>([])
@@ -127,6 +133,26 @@ const deleteComment = async (item: CommentItem, parent: CommentItem | null) => {
   } catch (err: unknown) {
     const e = err as { data?: { message?: string } }
     alert(e?.data?.message || '删除失败')
+  }
+}
+
+// ---- 评论点赞 ----
+const commentLikeLoading = ref<number | null>(null)
+
+const toggleCommentLike = async (item: CommentItem) => {
+  if (!isLoggedIn.value) {
+    open()
+    return
+  }
+  commentLikeLoading.value = item.id
+  try {
+    const data = await authFetch<{ liked: boolean; likes: number }>(`/api/interactive/comments/${item.id}/like`, { method: 'POST' })
+    item.likes = data.likes
+    item.liked_by_me = data.liked
+  } catch (err) {
+    console.error('评论点赞失败', err)
+  } finally {
+    commentLikeLoading.value = null
   }
 }
 
@@ -232,8 +258,8 @@ const startReply = (item: CommentItem) => {
 
 <template>
   <div class="mt-10 space-y-8 border-t border-slate-200 pt-8 dark:border-slate-700">
-    <!-- 点赞 / 收藏操作条 -->
-    <div class="flex items-center justify-center gap-4">
+    <!-- 点赞 / 收藏操作条（留言板模式隐藏） -->
+    <div v-if="mode !== 'guestbook'" class="flex items-center justify-center gap-4">
       <button
         class="flex cursor-pointer items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-medium transition-colors"
         :class="status?.liked
@@ -258,8 +284,8 @@ const startReply = (item: CommentItem) => {
       </button>
     </div>
 
-    <!-- 个人笔记 -->
-    <section class="site-card p-5">
+    <!-- 个人笔记（留言板模式隐藏） -->
+    <section v-if="mode !== 'guestbook'" class="site-card p-5">
       <div class="mb-3 flex items-center justify-between">
         <h3 class="flex items-center gap-2 text-sm font-semibold">
           <NotebookPen class="h-4 w-4 text-primary-brand" />我的笔记
@@ -294,7 +320,7 @@ const startReply = (item: CommentItem) => {
     <!-- 评论区 -->
     <section>
       <h3 class="mb-4 flex items-center gap-2 text-sm font-semibold">
-        <MessageSquare class="h-4 w-4 text-primary-brand" />评论 · {{ commentTotal }}
+        <MessageSquare class="h-4 w-4 text-primary-brand" />{{ mode === 'guestbook' ? '留言' : '评论' }} · {{ commentTotal }}
       </h3>
 
       <!-- 发表框 -->
@@ -348,10 +374,20 @@ const startReply = (item: CommentItem) => {
               </p>
               <p v-if="item.is_deleted" class="mt-1 text-sm italic text-slate-400">该评论已删除</p>
               <p v-else class="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700 dark:text-slate-200">{{ item.content }}</p>
-              <button
-                class="mt-1 cursor-pointer text-xs text-slate-400 hover:text-primary-brand"
-                @click="startReply(item)"
-              >回复</button>
+              <div class="mt-1 flex items-center gap-3">
+                <button
+                  class="flex cursor-pointer items-center gap-1 text-xs transition-colors"
+                  :class="item.liked_by_me ? 'text-primary-brand' : 'text-slate-400 hover:text-primary-brand'"
+                  :disabled="commentLikeLoading === item.id"
+                  @click="toggleCommentLike(item)"
+                >
+                  <ThumbsUp class="h-3 w-3" :fill="item.liked_by_me ? 'currentColor' : 'none'" />{{ item.likes || 0 }}
+                </button>
+                <button
+                  class="cursor-pointer text-xs text-slate-400 hover:text-primary-brand"
+                  @click="startReply(item)"
+                >回复</button>
+              </div>
 
               <!-- 一层回复 -->
               <ul v-if="item.replies.length" class="mt-3 space-y-3 border-l-2 border-slate-100 pl-3 dark:border-slate-700">
@@ -370,10 +406,20 @@ const startReply = (item: CommentItem) => {
                       ><Trash2 class="h-3 w-3" />删除</button>
                     </p>
                     <p class="mt-0.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700 dark:text-slate-200">{{ reply.content }}</p>
-                    <button
-                      class="mt-0.5 cursor-pointer text-xs text-slate-400 hover:text-primary-brand"
-                      @click="startReply(item)"
-                    >回复</button>
+                    <div class="mt-0.5 flex items-center gap-3">
+                      <button
+                        class="flex cursor-pointer items-center gap-1 text-xs transition-colors"
+                        :class="reply.liked_by_me ? 'text-primary-brand' : 'text-slate-400 hover:text-primary-brand'"
+                        :disabled="commentLikeLoading === reply.id"
+                        @click="toggleCommentLike(reply)"
+                      >
+                        <ThumbsUp class="h-3 w-3" :fill="reply.liked_by_me ? 'currentColor' : 'none'" />{{ reply.likes || 0 }}
+                      </button>
+                      <button
+                        class="cursor-pointer text-xs text-slate-400 hover:text-primary-brand"
+                        @click="startReply(item)"
+                      >回复</button>
+                    </div>
                   </div>
                 </li>
               </ul>

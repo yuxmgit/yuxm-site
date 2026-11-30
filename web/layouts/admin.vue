@@ -1,15 +1,17 @@
 <script setup lang="ts">
 // 管理端布局：侧边栏 + 顶栏（参考主流中后台 / 文档站控制台风格）
-import { ArrowLeft, ExternalLink, FileText, LayoutDashboard, Settings, Users } from 'lucide-vue-next'
+import { Activity, ArrowLeft, ExternalLink, FileText, LayoutDashboard, MessageSquare, Settings, Users } from 'lucide-vue-next'
 
 const route = useRoute()
 const { user, logout } = useAuth()
 
 const menus = [
-  { path: '/admin', label: '仪表盘', icon: LayoutDashboard, exact: true },
+  { path: '/admin', label: '数据看板', icon: LayoutDashboard, exact: true },
   { path: '/admin/articles', label: '文章管理', icon: FileText, exact: false },
+  { path: '/admin/comments', label: '评论管理', icon: MessageSquare, exact: false },
   { path: '/admin/settings', label: '站点设置', icon: Settings, exact: false },
-  { path: '/admin/users', label: '用户管理', icon: Users, exact: false }
+  { path: '/admin/users', label: '用户管理', icon: Users, exact: false },
+  { path: '/admin/system', label: '系统监控', icon: Activity, exact: false }
 ]
 
 const isActive = (menu: { path: string; exact: boolean }) =>

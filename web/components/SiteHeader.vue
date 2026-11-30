@@ -6,6 +6,7 @@ import { ChevronDown, FileText, LogOut, LogOut as LogOutAll, Moon, Search, Setti
 const { isDark, toggle } = useDarkMode()
 const { open } = useLoginModal()
 const { isLoggedIn, user, logout, logoutAll, isAdmin } = useAuth()
+const config = useRuntimeConfig()
 
 const mobileOpen = ref(false)
 const catOpen = ref(false)
@@ -64,13 +65,62 @@ const searchResults = computed<SearchRow[]>(() => {
     .slice(0, 8)
 })
 
+// 远端搜索：在线文章（MySQL）+ 搜索热词（Redis）
+interface RemoteItem { slug: string; title: string; description: string; category: string; tags: string[] }
+const remoteItems = ref<RemoteItem[]>([])
+const hotWords = ref<Array<{ keyword: string; count: number }>>([])
+let searchTimer: ReturnType<typeof setTimeout> | null = null
+
+watch(keyword, (val) => {
+  if (!import.meta.client) return
+  if (searchTimer) clearTimeout(searchTimer)
+  const kw = val.trim()
+  if (kw.length < 2) {
+    remoteItems.value = []
+    return
+  }
+  searchTimer = setTimeout(async () => {
+    try {
+      const res = await $fetch<{ code: number; data: { items: RemoteItem[] } }>('/api/search', {
+        baseURL: config.public.apiBase,
+        query: { q: kw }
+      })
+      remoteItems.value = res.data?.items || []
+    } catch {
+      remoteItems.value = []
+    }
+  }, 300)
+})
+
 watch(searchOpen, async v => {
   if (v) {
     await nextTick()
     searchInput.value?.focus()
+    if (import.meta.client && !hotWords.value.length) {
+      try {
+        const res = await $fetch<{ code: number; data: Array<{ keyword: string; count: number }> }>('/api/search/hot', {
+          baseURL: config.public.apiBase
+        })
+        hotWords.value = res.data || []
+      } catch {
+        hotWords.value = []
+      }
+    }
   } else {
     keyword.value = ''
+    remoteItems.value = []
   }
+})
+
+// 本地（静态内容）+ 远端（在线文章）合并去重
+interface MergedRow extends SearchRow { remote?: boolean }
+const mergedResults = computed<MergedRow[]>(() => {
+  const local = searchResults.value.map(r => ({ ...r, remote: false }) as MergedRow)
+  const seen = new Set(local.map(r => (r.path || '').replace(/^\//, '')))
+  const remote = remoteItems.value
+    .filter(r => !seen.has(r.slug))
+    .map(r => ({ title: r.title, description: r.description, category: r.category, tags: r.tags, path: r.slug, remote: true }) as MergedRow)
+  return [...local, ...remote].slice(0, 10)
 })
 
 const isEditable = (target: EventTarget | null) => {
@@ -135,6 +185,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </div>
 
         <NuxtLink to="/series" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="navClass('/series')">学习路径</NuxtLink>
+        <NuxtLink to="/guestbook" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="navClass('/guestbook')">留言板</NuxtLink>
         <NuxtLink to="/about" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="navClass('/about')">关于</NuxtLink>
       </div>
 
@@ -228,6 +279,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       <div v-if="mobileOpen" class="border-t border-slate-200 bg-white px-4 py-3 md:hidden dark:border-slate-700 dark:bg-slate-900">
         <NuxtLink to="/" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">首页</NuxtLink>
         <NuxtLink to="/series" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">学习路径</NuxtLink>
+        <NuxtLink to="/guestbook" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">留言板</NuxtLink>
         <NuxtLink to="/about" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">关于</NuxtLink>
         <div class="mt-1 border-t border-slate-200 pt-2 dark:border-slate-700">
           <NuxtLink
@@ -261,30 +313,48 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           </div>
 
           <div class="max-h-80 overflow-y-auto p-2">
-            <p v-if="keyword && !searchResults.length" class="px-3 py-8 text-center text-sm text-slate-400">没有找到「{{ keyword }}」相关的教程</p>
-            <p v-else-if="!keyword" class="px-3 py-8 text-center text-sm text-slate-400">输入关键词开始搜索，例如：消息队列、Redis、Docker</p>
-            <NuxtLink
-              v-for="r in searchResults"
-              :key="r.path"
-              :to="`/posts/${(r.path || '').replace(/^\//, '')}`"
-              class="flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-100 dark:hover:bg-slate-700"
-              @click="searchOpen = false"
-            >
-              <FileText class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-              <span class="min-w-0 flex-1">
-                <span class="block truncate text-sm font-medium">{{ r.title }}</span>
-                <span class="block truncate text-xs text-slate-500 dark:text-slate-400">{{ r.description }}</span>
-              </span>
-              <span
-                v-if="getCategory(r.category || '')"
-                class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium text-white"
-                :style="{ backgroundColor: getCategory(r.category || '')?.color }"
-              >{{ getCategory(r.category || '')?.name }}</span>
-            </NuxtLink>
+            <!-- 空关键词：展示搜索热词榜 -->
+            <div v-if="!keyword" class="px-2 py-2">
+              <p class="doc-nav-title">大家在搜</p>
+              <div class="flex flex-wrap gap-2 pb-2">
+                <button
+                  v-for="w in hotWords"
+                  :key="w.keyword"
+                  class="cursor-pointer rounded-full bg-slate-100 px-3 py-1.5 text-xs text-slate-600 transition-colors hover:bg-primary-brand/10 hover:text-primary-brand dark:bg-slate-700 dark:text-slate-300"
+                  @click="keyword = w.keyword"
+                >{{ w.keyword }}<span class="ml-1 text-[10px] opacity-60">{{ w.count }}</span></button>
+                <span v-if="!hotWords.length" class="py-4 text-center text-sm text-slate-400">暂无热词，输入关键词开始搜索，例如：消息队列、Redis、Docker</span>
+              </div>
+            </div>
+            <template v-else>
+              <p v-if="!mergedResults.length" class="px-3 py-8 text-center text-sm text-slate-400">没有找到「{{ keyword }}」相关的教程</p>
+              <NuxtLink
+                v-for="r in mergedResults"
+                :key="r.path"
+                :to="`/posts/${(r.path || '').replace(/^\//, '')}`"
+                class="flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-100 dark:hover:bg-slate-700"
+                @click="searchOpen = false"
+              >
+                <FileText class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-sm font-medium">{{ r.title }}</span>
+                  <span class="block truncate text-xs text-slate-500 dark:text-slate-400">{{ r.description }}</span>
+                </span>
+                <span
+                  v-if="r.remote"
+                  class="shrink-0 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-600 dark:bg-sky-900/30 dark:text-sky-400"
+                >在线</span>
+                <span
+                  v-if="getCategory(r.category || '')"
+                  class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium text-white"
+                  :style="{ backgroundColor: getCategory(r.category || '')?.color }"
+                >{{ getCategory(r.category || '')?.name }}</span>
+              </NuxtLink>
+            </template>
           </div>
 
           <div class="flex items-center justify-between border-t border-slate-200 px-4 py-2 text-[11px] text-slate-400 dark:border-slate-700">
-            <span>共 {{ searchResults.length }} 条结果</span>
+            <span>{{ keyword ? `共 ${mergedResults.length} 条结果` : 'Ctrl+K 打开 · 输入关键词后回车搜索' }}</span>
             <span><kbd class="rounded border border-slate-200 px-1 font-mono dark:border-slate-600">Esc</kbd> 关闭 · <kbd class="rounded border border-slate-200 px-1 font-mono dark:border-slate-600">Ctrl K</kbd> 打开</span>
           </div>
         </div>

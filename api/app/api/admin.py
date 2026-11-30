@@ -103,7 +103,14 @@ class SettingsIn(BaseModel):
     values: dict[str, str]
 
 
-SETTING_KEYS = {"site_name", "seo_description", "hero_intro", "announcement", "icp", "github_url", "gitee_url"}
+# 新增设置项需同步：api/app/seed.py 的 DEFAULT_SETTINGS、web/pages/admin/settings.vue 的 fields
+SETTING_KEYS = {
+    "site_name", "seo_description", "hero_intro", "announcement",
+    "icp",              # ICP 备案号
+    "police",           # 公安网备展示文案
+    "police_code",      # 公安备案查询编号（留空自动从文案提取）
+    "github_url", "gitee_url",
+}
 
 
 @router.get("/settings")

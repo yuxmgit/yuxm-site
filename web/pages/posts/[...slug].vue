@@ -75,7 +75,7 @@ const readingMinutes = computed(() => {
   return Math.max(1, Math.ceil(text.length / 400))
 })
 
-// 同系列上下篇（按 seriesOrder 排序）
+// 同系列上下篇（按 seriesOrder 排序）+ 相关文章推荐（分类/系列/tag 重合度）
 const { data: siblings } = await useAsyncData(`post-siblings-${contentPath.value}`, () =>
   queryCollection('content')
     .where('series', '=', article.value?.series || '__none__')
@@ -84,6 +84,50 @@ const { data: siblings } = await useAsyncData(`post-siblings-${contentPath.value
     .order('date', 'ASC')
     .all()
 )
+
+const { data: relatedDocs } = await useAsyncData(`related-${contentPath.value}`, () =>
+  queryCollection('content')
+    .select('title', 'description', 'category', 'series', 'seriesOrder', 'tags', 'date', 'path')
+    .all()
+)
+
+const relatedArticles = computed<ArticleMeta[]>(() => {
+  const cur = article.value
+  if (!cur) return []
+  const docs = (relatedDocs.value || []).map(d => toArticleMeta(d as never)).filter((a): a is ArticleMeta => a !== null)
+  return docs
+    .filter(a => a.slug !== cur.slug)
+    .map(a => {
+      let score = 0
+      if (a.category === cur.category) score += 2
+      if (a.series && a.series === cur.series) score += 3
+      score += a.tags.filter(t => cur.tags.includes(t)).length
+      return { a, score }
+    })
+    .filter(x => x.score > 0)
+    .sort((x, y) => y.score - x.score || (y.a.date || '').localeCompare(x.a.date || ''))
+    .slice(0, 3)
+    .map(x => x.a)
+})
+
+/** 系列总章节数（学习进度组件算徽章用） */
+const seriesTotal = computed(() =>
+  article.value?.series
+    ? ((relatedDocs.value || []) as Array<{ series?: string }>).filter(d => d.series === article.value?.series).length
+    : undefined
+)
+
+// 阅读偏好：字号缩放（localStorage 持久化）
+const READING_SCALES = [0.9, 1, 1.15]
+const readingScale = ref(1)
+onMounted(() => {
+  const saved = Number(localStorage.getItem('yuxm-reading-scale'))
+  if (READING_SCALES.includes(saved)) readingScale.value = saved
+})
+const setReadingScale = (v: number) => {
+  readingScale.value = v
+  if (import.meta.client) localStorage.setItem('yuxm-reading-scale', String(v))
+}
 
 const siblingList = computed(() => (siblings.value || []).map(d => toArticleMeta(d as never)).filter(Boolean))
 const currentIndex = computed(() => siblingList.value.findIndex(a => a?.slug === article.value?.slug))
@@ -201,6 +245,19 @@ useSeoMeta({
             <span class="flex items-center gap-1"><Calendar class="h-3.5 w-3.5" />{{ article?.date }}</span>
             <span class="flex items-center gap-1"><Clock class="h-3.5 w-3.5" />约 {{ readingMinutes }} 分钟</span>
             <span v-if="views !== null" class="flex items-center gap-1"><Eye class="h-3.5 w-3.5" />{{ views }} 阅读</span>
+            <span class="flex items-center gap-1.5">
+              字号
+              <button
+                v-for="(s, i) in READING_SCALES"
+                :key="s"
+                class="cursor-pointer rounded border px-1.5 py-0.5 transition-colors"
+                :class="readingScale === s
+                  ? 'border-primary-brand text-primary-brand'
+                  : 'border-slate-200 text-slate-400 hover:text-slate-600 dark:border-slate-600 dark:hover:text-slate-200'"
+                @click="setReadingScale(s)"
+              >{{ ['小', '中', '大'][i] }}</button>
+            </span>
+            <LearningProgress :slug="contentPath" :series="article?.series" :series-total="seriesTotal" />
             <span v-if="article?.tags?.length" class="flex flex-wrap items-center gap-1">
               <Tag class="h-3.5 w-3.5" />
               <span v-for="t in article.tags" :key="t" class="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600 dark:bg-slate-700 dark:text-slate-300">#{{ t }}</span>
@@ -211,7 +268,7 @@ useSeoMeta({
       </div>
 
       <!-- 正文：在线文章用过滤后的 HTML，静态文章走 @nuxt/content（Shiki 高亮） -->
-      <div class="prose-nuxt">
+      <div class="prose-nuxt transition-[font-size]" :style="{ fontSize: `${readingScale}rem` }">
         <ContentRenderer v-if="!dbArticle" :value="doc" />
         <!-- 在线文章正文已经 sanitize-html 白名单过滤，无脚本注入风险 -->
         <div v-else v-html="dbHtml" />
@@ -231,6 +288,14 @@ useSeoMeta({
 
       <!-- 互动区：点赞 / 收藏 / 笔记 / 评论 -->
       <PostInteractive :slug="contentPath" />
+
+      <!-- 相关文章推荐 -->
+      <section v-if="relatedArticles.length" class="mt-10 border-t border-slate-200 pt-8 dark:border-slate-700">
+        <h2 class="mb-4 text-lg font-semibold">相关文章</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <ArticleCard v-for="a in relatedArticles" :key="a.slug" :article="a" />
+        </div>
+      </section>
     </article>
 
     <!-- 右侧：目录 + 系列章节（VitePress / Nextra 风格） -->

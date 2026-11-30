@@ -4,14 +4,17 @@
 """
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.audit import write_audit
 from app.core.database import get_db
 from app.core.deps import get_admin_user
 from app.models.article import Article
+from app.models.extend import ArticleVersion
+from app.models.user import User
 
 # 与前端 web/composables/useCategories.ts 的 CATEGORIES 键保持一致；
 # 新增分类需同时改这两处，否则后台在线文章会被 400 拒绝。
@@ -170,7 +173,12 @@ async def admin_list(
 
 
 @admin_router.post("")
-async def admin_create(body: ArticleIn, db: AsyncSession = Depends(get_db)) -> dict:
+async def admin_create(
+    body: ArticleIn,
+    request: Request,
+    admin: User = Depends(get_admin_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
     """新建文章：slug 冲突返回 409；status=published 时立即对前台可见。"""
     if body.category not in VALID_CATEGORIES:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"不支持分类: {body.category}")
@@ -193,6 +201,7 @@ async def admin_create(body: ArticleIn, db: AsyncSession = Depends(get_db)) -> d
     db.add(row)
     await db.commit()
     await db.refresh(row)
+    await write_audit(db, admin, "article_create", target=row.slug, ip=request.client.host if request.client else "")
     return {"code": 0, "message": "创建成功", "data": {"id": row.id, "slug": row.slug}}
 
 
@@ -206,14 +215,23 @@ async def admin_detail(article_id: int, db: AsyncSession = Depends(get_db)) -> d
 
 
 @admin_router.put("/{article_id}")
-async def admin_update(article_id: int, body: ArticleIn, db: AsyncSession = Depends(get_db)) -> dict:
-    """更新文章（全字段覆盖提交）。"""
+async def admin_update(
+    article_id: int,
+    body: ArticleIn,
+    request: Request,
+    admin: User = Depends(get_admin_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """更新文章（全字段覆盖提交）；正文变化时自动快照一个历史版本。"""
     row = await db.get(Article, article_id)
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "文章不存在")
     if body.category not in VALID_CATEGORIES:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, f"不支持分类: {body.category}")
     await _check_slug_free(db, body.slug, exclude_id=article_id)
+    # 正文变化时快照旧内容，支持版本回滚
+    if row.content_md != body.contentMd:
+        db.add(ArticleVersion(slug=row.slug, title=row.title, content_md=row.content_md, editor_id=admin.id))
     row.slug = body.slug
     row.title = body.title
     row.description = body.description
@@ -228,17 +246,24 @@ async def admin_update(article_id: int, body: ArticleIn, db: AsyncSession = Depe
     row.featured = body.featured
     row.pinned = body.pinned
     await db.commit()
+    await write_audit(db, admin, "article_update", target=row.slug, ip=request.client.host if request.client else "")
     return {"code": 0, "message": "已保存", "data": {"id": row.id, "slug": row.slug}}
 
 
 @admin_router.delete("/{article_id}")
-async def admin_delete(article_id: int, db: AsyncSession = Depends(get_db)) -> dict:
+async def admin_delete(
+    article_id: int,
+    request: Request,
+    admin: User = Depends(get_admin_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
     """删除文章（物理删除，前台立即不可见）。"""
     row = await db.get(Article, article_id)
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "文章不存在")
     await db.delete(row)
     await db.commit()
+    await write_audit(db, admin, "article_delete", target=row.slug, ip=request.client.host if request.client else "")
     return {"code": 0, "message": "已删除", "data": None}
 
 
@@ -248,13 +273,20 @@ class BatchIn(BaseModel):
 
 
 @admin_router.post("/batch")
-async def admin_batch(body: BatchIn, db: AsyncSession = Depends(get_db)) -> dict:
+async def admin_batch(
+    body: BatchIn,
+    request: Request,
+    admin: User = Depends(get_admin_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
     """批量操作：发布/转草稿/精选/取消精选/删除。"""
     if not body.ids:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "未选择文章")
     if body.action == "delete":
         await db.execute(delete(Article).where(Article.id.in_(body.ids)))
         await db.commit()
+        await write_audit(db, admin, "article_batch_delete", detail=f"ids={body.ids}",
+                          ip=request.client.host if request.client else "")
         return {"code": 0, "message": f"已删除 {len(body.ids)} 篇", "data": None}
     result = await db.execute(select(Article).where(Article.id.in_(body.ids)))
     rows = result.scalars().all()
@@ -268,6 +300,8 @@ async def admin_batch(body: BatchIn, db: AsyncSession = Depends(get_db)) -> dict
         elif body.action == "unfeature":
             r.featured = False
     await db.commit()
+    await write_audit(db, admin, f"article_batch_{body.action}", detail=f"ids={body.ids}",
+                      ip=request.client.host if request.client else "")
     return {"code": 0, "message": f"已更新 {len(rows)} 篇", "data": None}
 
 

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-// 个人中心：我的收藏 / 我的笔记 / 我的评论（"空中课堂"式个人学习空间）
+// 个人中心：我的学习 / 收藏 / 笔记 / 评论（"空中课堂"式个人学习空间）
 // 未登录时提示并唤起登录弹窗；文章标题由前端内容索引按 slug 解析
-import { Bookmark, Loader2, MessageSquare, NotebookPen, Star, Trash2, UserCog } from 'lucide-vue-next'
+import { Award, Bookmark, BookOpen, Download, Loader2, MessageSquare, NotebookPen, Star, Trash2, UserCog } from 'lucide-vue-next'
 import type { UserInfo } from '~/composables/useAuth'
 
 const config = useRuntimeConfig()
 const { isLoggedIn, user, authFetch, open, updateUser } = useAuth()
 
-const tab = ref<'favorites' | 'notes' | 'comments'>('favorites')
+const tab = ref<'learning' | 'favorites' | 'notes' | 'comments'>('learning')
 const loading = ref(false)
 
 interface StatOverview {
@@ -17,16 +17,20 @@ interface StatOverview {
 }
 const overview = ref<StatOverview | null>(null)
 
-// slug → 文章标题（从内容索引构建映射）
+// slug → 文章标题 + 系列章节统计（从内容索引构建映射）
 const titleMap = ref<Record<string, string>>({})
+const seriesChapters = ref<Record<string, number>>({})
 onMounted(async () => {
   try {
-    const docs = await queryCollection('content').select('title', 'path').all()
+    const docs = await queryCollection('content').select('title', 'path', 'series').all()
     const map: Record<string, string> = {}
-    for (const d of docs as Array<{ title: string; path: string }>) {
+    const chapters: Record<string, number> = {}
+    for (const d of docs as Array<{ title: string; path: string; series?: string }>) {
       map[d.path.replace(/^\//, '')] = d.title
+      if (d.series) chapters[d.series] = (chapters[d.series] || 0) + 1
     }
     titleMap.value = map
+    seriesChapters.value = chapters
   } catch (err) {
     console.error('内容索引加载失败', err)
   }
@@ -40,14 +44,19 @@ interface CommentItem { id: number; slug: string; content: string; created_at: s
 const favorites = ref<FavoriteItem[]>([])
 const notes = ref<NoteItem[]>([])
 const comments = ref<CommentItem[]>([])
+const progressRows = ref<ProgressRow[]>([])
+const myBadges = ref<BadgeRow[]>([])
 const loadedTabs = ref(new Set<string>())
 
 const loadTab = async () => {
-  if (!isLoggedIn.value || tab.value === 'settings') return
+  if (!isLoggedIn.value) return
   if (loadedTabs.value.has(tab.value)) return
   loading.value = true
   try {
-    if (tab.value === 'favorites') {
+    if (tab.value === 'learning') {
+      progressRows.value = await authFetch<ProgressRow[]>(LEARNING_API.progress)
+      myBadges.value = await authFetch<BadgeRow[]>(LEARNING_API.badges)
+    } else if (tab.value === 'favorites') {
       favorites.value = await authFetch<FavoriteItem[]>('/api/interactive/my/favorites')
     } else if (tab.value === 'notes') {
       notes.value = await authFetch<NoteItem[]>('/api/interactive/my/notes')
@@ -102,6 +111,56 @@ const removeComment = async (item: CommentItem) => {
 }
 
 const fmtTime = (iso: string) => new Date(iso).toLocaleString('zh-CN', { hour12: false })
+
+// ---- 学习进度：按系列聚合 + 续读 + 徽章 ----
+const completedSlugs = computed(() => new Set(progressRows.value.filter(r => r.completed).map(r => r.slug)))
+
+interface SeriesProgress { key: string; title: string; total: number; done: number; percent: number; color: string }
+const seriesProgressList = computed<SeriesProgress[]>(() =>
+  SERIES
+    .filter(s => (seriesChapters.value[s.key] || 0) > 0)
+    .map((s) => {
+      const total = seriesChapters.value[s.key] || 0
+      const done = progressRows.value.filter(r => r.completed && r.series === s.key).length
+      const cat = getCategory(s.category)
+      return { key: s.key, title: s.title, total, done, percent: total ? Math.round((done / total) * 100) : 0, color: cat?.color || '#2563EB' }
+    }))
+
+/** 继续学习：最近更新的未完成章节 */
+const continueReading = computed(() =>
+  progressRows.value
+    .filter(r => !r.completed)
+    .slice(0, 5)
+    .map(r => ({ slug: r.slug, title: titleOf(r.slug), updatedAt: r.updatedAt })))
+
+const badgeUnlocked = (code: string) => myBadges.value.some(b => b.code === code)
+
+// 笔记导出：拉全量笔记组装 Markdown 下载
+const exporting = ref(false)
+const exportNotes = async () => {
+  exporting.value = true
+  try {
+    const items = await authFetch<Array<{ slug: string; content: string; updated_at: string }>>('/api/interactive/my/notes/export')
+    const md = [
+      '# 我的学习笔记',
+      `> 导出时间：${new Date().toLocaleString('zh-CN')}`,
+      '',
+      ...items.map(n => `## ${titleOf(n.slug)}\n\n- 文章：/${n.slug}\n- 更新时间：${n.updated_at}\n\n${n.content || '（空）'}\n\n---\n`)
+    ].join('\n')
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `yuxm-notes-${new Date().toISOString().slice(0, 10)}.md`
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch (err) {
+    console.error('笔记导出失败', err)
+    alert('导出失败，请稍后重试')
+  } finally {
+    exporting.value = false
+  }
+}
 
 // ---- 账号设置 ----
 const nicknameInput = ref('')
@@ -236,6 +295,7 @@ useSeoMeta({ title: '个人中心 | 虞先森的技术站' })
       <div class="mb-5 flex gap-2">
         <button
           v-for="t in [
+            { key: 'learning', label: '我的学习', icon: BookOpen },
             { key: 'favorites', label: '我的收藏', icon: Bookmark },
             { key: 'notes', label: '我的笔记', icon: NotebookPen },
             { key: 'comments', label: '我的评论', icon: MessageSquare },
@@ -250,6 +310,63 @@ useSeoMeta({ title: '个人中心 | 虞先森的技术站' })
       </div>
 
       <div v-if="loading" class="py-16 text-center text-slate-400"><Loader2 class="mx-auto h-6 w-6 animate-spin" /></div>
+
+      <!-- 我的学习 -->
+      <div v-else-if="tab === 'learning'" class="space-y-5">
+        <!-- 续读 -->
+        <div class="site-card p-5">
+          <h3 class="mb-3 text-sm font-semibold">继续学习</h3>
+          <div v-if="continueReading.length === 0" class="text-sm text-slate-400">
+            还没有学习记录，去<span class="text-primary-brand">学习路径</span>挑一个系列开始吧
+          </div>
+          <ul v-else class="space-y-2">
+            <li v-for="c in continueReading" :key="c.slug">
+              <NuxtLink :to="`/posts/${c.slug}`" class="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/50">
+                <span class="min-w-0 flex-1 truncate">{{ c.title }}</span>
+                <span class="shrink-0 text-xs text-slate-400">{{ fmtTime(c.updatedAt) }}</span>
+              </NuxtLink>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 系列进度 -->
+        <div class="site-card p-5">
+          <h3 class="mb-3 text-sm font-semibold">系列进度</h3>
+          <div v-if="seriesProgressList.length === 0" class="text-sm text-slate-400">暂无数据</div>
+          <div v-else class="space-y-3">
+            <div v-for="s in seriesProgressList" :key="s.key">
+              <div class="mb-1 flex items-center justify-between text-xs">
+                <NuxtLink :to="`/series/${s.key}`" class="font-medium hover:text-primary-brand">{{ s.title }}</NuxtLink>
+                <span class="text-slate-400">{{ s.done }}/{{ s.total }}</span>
+              </div>
+              <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+                <div class="h-full rounded-full transition-all duration-500" :style="{ width: `${s.percent}%`, backgroundColor: s.color }" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 徽章墙 -->
+        <div class="site-card p-5">
+          <h3 class="mb-3 flex items-center gap-1.5 text-sm font-semibold"><Award class="h-4 w-4 text-amber-500" />徽章墙</h3>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div
+              v-for="s in SERIES"
+              :key="s.key"
+              class="rounded-xl border p-4 text-center transition-colors"
+              :class="badgeUnlocked(badgeCodeOf(s.key))
+                ? 'border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-900/20'
+                : 'border-slate-200 bg-slate-50 opacity-60 dark:border-slate-700 dark:bg-slate-800'"
+            >
+              <Award class="mx-auto mb-2 h-6 w-6" :class="badgeUnlocked(badgeCodeOf(s.key)) ? 'text-amber-500' : 'text-slate-300'" />
+              <p class="truncate text-xs font-medium" :class="badgeUnlocked(badgeCodeOf(s.key)) ? '' : 'text-slate-400'">
+                {{ badgeInfoOf(badgeCodeOf(s.key))?.title || s.title }}
+              </p>
+              <p class="mt-0.5 text-[11px] text-slate-400">{{ badgeUnlocked(badgeCodeOf(s.key)) ? '已获得' : '未解锁' }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- 我的收藏 -->
       <div v-else-if="tab === 'favorites'">
@@ -272,6 +389,14 @@ useSeoMeta({ title: '个人中心 | 虞先森的技术站' })
 
       <!-- 我的笔记 -->
       <div v-else-if="tab === 'notes'">
+        <div class="mb-3 flex items-center justify-between">
+          <p class="text-xs text-slate-400">笔记仅自己可见，支持导出为 Markdown 归档</p>
+          <button
+            class="flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-500 transition-colors hover:border-primary-brand hover:text-primary-brand disabled:opacity-50 dark:border-slate-600"
+            :disabled="exporting || notes.length === 0"
+            @click="exportNotes"
+          ><Download class="h-3.5 w-3.5" />{{ exporting ? '导出中…' : '导出全部笔记 (.md)' }}</button>
+        </div>
         <div v-if="notes.length === 0" class="site-card p-10 text-center text-sm text-slate-400">
           还没有笔记，去文章页「我的笔记」里记录学习心得吧
         </div>

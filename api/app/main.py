@@ -1,16 +1,20 @@
 """FastAPI 应用入口。
 
-职责：装配路由、CORS、统一响应格式、异常处理、生命周期（Redis 连接）。
+职责：装配路由、CORS、统一响应格式、异常处理、生命周期（Redis 连接、调度器、上传目录）。
 """
+import asyncio
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.core.database import Base, engine
 from app.core.redis_client import close_redis, get_redis
+from app.core.scheduler import run_scheduler
 
 API_PREFIX = "/api"
 
@@ -25,7 +29,12 @@ async def lifespan(app: FastAPI):
 
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+    # 上传目录（本地磁盘存储）
+    Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
+    # 轻量调度器：定时发布 / 每日快照 / 缓存预热
+    scheduler_task = asyncio.create_task(run_scheduler())
     yield
+    scheduler_task.cancel()
     await close_redis()
 
 
@@ -68,18 +77,30 @@ def create_app() -> FastAPI:
     from app.api.admin import router as admin_router
     from app.api.auth import router as auth_router
     from app.api.interactive import router as interactive_router
+    from app.api.learning import router as learning_router
+    from app.api.manage import router as manage_router
     from app.api.posts import admin_router as posts_admin_router
     from app.api.posts import public_router as posts_public_router
+    from app.api.search import router as search_router
     from app.api.site import router as site_router
     from app.api.stats import router as stats_router
+    from app.api.subscribe import router as subscribe_router
 
     app.include_router(auth_router, prefix=API_PREFIX)
     app.include_router(stats_router, prefix=API_PREFIX)
     app.include_router(site_router, prefix=API_PREFIX)
     app.include_router(interactive_router, prefix=API_PREFIX)
+    app.include_router(learning_router, prefix=API_PREFIX)
+    app.include_router(search_router, prefix=API_PREFIX)
+    app.include_router(subscribe_router, prefix=API_PREFIX)
     app.include_router(admin_router, prefix=API_PREFIX)
+    app.include_router(manage_router, prefix=API_PREFIX)
     app.include_router(posts_public_router, prefix=API_PREFIX)
     app.include_router(posts_admin_router, prefix=API_PREFIX)
+
+    # 上传文件静态服务（相对路径 /uploads/<file>，前端拼 apiBase 访问）
+    Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
+    app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
 
     return app
 
