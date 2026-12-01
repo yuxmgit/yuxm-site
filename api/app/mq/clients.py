@@ -13,6 +13,7 @@ import json
 import logging
 import time
 from collections.abc import Callable
+from urllib.parse import unquote, urlparse
 
 from app.core.config import settings
 
@@ -37,10 +38,51 @@ def config_complete(queue: str) -> bool:
     return bool(settings.rocketmq_endpoints)
 
 
+def _rabbit_target() -> tuple[str, int, str, str, str]:
+    """解析 RabbitMQ 连接目标，返回 (host, port, vhost, user, password)。
+
+    HOST 支持两种填法：
+    - 纯域名/IP：`amqp-xxx.tencentcloudapi.com`（端口/Vhost 用单独配置项）
+    - 控制台给出的完整连接串：`amqp://user:pass@host:5672/yuxm-rabbitmq-vhost`
+      （自动拆出 host/port/vhost；URL 带账号密码时优先用 URL 里的，否则用配置项）
+    """
+    raw = (settings.rabbitmq_host or "").strip()
+    if raw.startswith(("amqp://", "amqps://")):
+        u = urlparse(raw)
+        return (
+            u.hostname or "",
+            u.port or settings.rabbitmq_port,
+            unquote(u.path.lstrip("/")) or settings.rabbitmq_vhost,
+            unquote(u.username) if u.username else settings.rabbitmq_user,
+            unquote(u.password) if u.password else settings.rabbitmq_password,
+        )
+    return (raw, settings.rabbitmq_port, settings.rabbitmq_vhost,
+            settings.rabbitmq_user, settings.rabbitmq_password)
+
+
+def _rabbit_params():
+    """生产端与消费端共用的 pika 连接参数（pika 在这里才 lazy import）。"""
+    import pika
+
+    host, port, vhost, user, password = _rabbit_target()
+    return pika.ConnectionParameters(
+        host=host,
+        port=port,
+        virtual_host=vhost,
+        credentials=pika.PlainCredentials(user, password),
+        socket_timeout=3,
+        blocked_connection_timeout=3,
+        connection_attempts=1,
+        retry_delay=0,
+        heartbeat=30,
+    )
+
+
 def endpoint_of(queue: str) -> str:
-    """给看板展示的接入点（不含任何密钥）。"""
+    """给看板展示的接入点（只显示 host:port，绝不显示账号密码）。"""
     if queue == "rabbitmq":
-        return f"{settings.rabbitmq_host}:{settings.rabbitmq_port}" if settings.rabbitmq_host else ""
+        host, port, *_ = _rabbit_target()
+        return f"{host}:{port}" if host else ""
     if queue == "kafka":
         return settings.kafka_bootstrap
     return settings.rocketmq_endpoints
@@ -55,16 +97,7 @@ def send_cloud(queue: str, payload: dict) -> str:
     if queue == "rabbitmq":
         import pika
 
-        params = pika.ConnectionParameters(
-            host=settings.rabbitmq_host,
-            port=settings.rabbitmq_port,
-            virtual_host=settings.rabbitmq_vhost,
-            credentials=pika.PlainCredentials(settings.rabbitmq_user, settings.rabbitmq_password),
-            socket_timeout=3,
-            blocked_connection_timeout=3,
-            connection_attempts=1,
-            retry_delay=0,
-        )
+        params = _rabbit_params()
         with pika.BlockingConnection(params) as conn:
             ch = conn.channel()
             if settings.rabbitmq_auto_declare:  # Serverless 版禁止客户端声明时，改为控制台手动建好后关掉
@@ -139,17 +172,7 @@ def build_client(queue: str):
     if queue == "rabbitmq":
         import pika
 
-        params = pika.ConnectionParameters(
-            host=settings.rabbitmq_host,
-            port=settings.rabbitmq_port,
-            virtual_host=settings.rabbitmq_vhost,
-            credentials=pika.PlainCredentials(settings.rabbitmq_user, settings.rabbitmq_password),
-            socket_timeout=3,
-            blocked_connection_timeout=3,
-            connection_attempts=1,
-            retry_delay=0,
-            heartbeat=30,
-        )
+        params = _rabbit_params()
         conn = pika.BlockingConnection(params)
         ch = conn.channel()
         if settings.rabbitmq_auto_declare:
