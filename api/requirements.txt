@@ -29,6 +29,8 @@ cos-python-sdk-v5==1.9.30
 
 # 消息队列演示流水线（三款云 MQ 的标准协议客户端；均为同步 API，
 # 代码里全部 lazy import，缺依赖/连不上云时自动降级为内存模拟，不影响主站启动）
+# 官方 kafka-python 2.0.2 在 Python 3.12+ 会因 kafka.vendor.six.moves 缺失无法 import，
+# 用 API 完全兼容、已修复该问题的 kafka-python-ng 分支
 pika==1.3.2
-kafka-python==2.0.2
+kafka-python-ng==2.2.3
 rocketmq-python-client==5.0.6

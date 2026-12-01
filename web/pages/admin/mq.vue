@@ -301,9 +301,9 @@ const summaryCards = computed(() => {
           </div>
         </div>
         <p class="text-[11px] leading-5 text-slate-400">
-          参数写在 <code class="font-mono text-slate-500">deploy/.env</code>（模板见根目录 <code class="font-mono text-slate-500">.env.example</code> 末尾），compose 通过 env_file 自动注入 api 容器，改完 <code class="font-mono text-slate-500">docker compose up -d api</code> 生效。
-          取值位置：TDMQ RabbitMQ →「集群列表」点集群名进详情页看「接入地址/内网接入点」（Vhost 列表页没有接入点）+「用户与权限」拿账号密码；CKafka → 实例「接入方式」VPC 内网地址；TDMQ RocketMQ 5.x → 集群「接入点」gRPC Proxy（需先建 Topic/Group）。
-          RabbitMQ Serverless 版无需创建集群、无需 AccessKey/SecretKey，AMQP 只用账号密码；控制台顶部的 CAM 策略提示只影响子账号登录控制台，主账号可忽略。三款实例需与 CVM 同地域同 VPC、安全组放通。连不上时本页自动降级为内存模拟并给出原因，30 秒后自动重试云端。
+          参数写在服务器 <code class="font-mono text-slate-500">/opt/yuxm-site/deploy/.env</code>（模板见仓库根目录 <code class="font-mono text-slate-500">.env.example</code> 末尾），Jenkins 部署时 cp 到工作区并由 compose 的 env_file 注入 api 容器，改完重新构建或在部署目录执行 <code class="font-mono text-slate-500">docker compose up -d api</code> 生效。
+          取值位置：RabbitMQ →「集群列表 → 集群详情」内网接入点 +「用户与权限」账号密码；CKafka →「基本信息 → 接入方式」VPC 内网 host:9092，并先在「Topic 管理 / Consumer Group」建好 Topic 与消费组；RocketMQ 5.x →「集群详情 → 内网接入地址」:8080，并先在「Topic 管理 / Group 管理」建好资源。
+          RabbitMQ Serverless 无需建集群、无需 AK/SK（CAM 策略提示只影响子账号登录控制台）；CKafka 只在开启 SASL/ACL 时需要账号密码；RocketMQ 只在「集群权限」启用 ACL 时才需要角色 AK/SK。三款实例需与 CVM 同地域同 VPC、安全组放通。连不上时本页自动降级为内存模拟并给出原因，30 秒后自动重试云端。
         </p>
       </div>
     </template>

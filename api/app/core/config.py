@@ -82,18 +82,20 @@ class Settings(BaseSettings):
     rabbitmq_exchange: str = "yuxm.demo.topic"
     rabbitmq_queue: str = "yuxm.demo.notify"
 
-    kafka_bootstrap: str = ""        # CKafka VPC 内网接入点，形如 10.0.0.8:9092
+    # CKafka 内网接入点 host:port（通常 :9092）；Topic 与 Consumer Group 必须先在控制台建好
+    kafka_bootstrap: str = ""
     kafka_topic: str = "yuxm-demo-events"
     kafka_group: str = "yuxm-demo-audit"
-    kafka_security_protocol: str = "PLAINTEXT"   # PLAINTEXT / SASL_PLAINTEXT
-    kafka_sasl_mechanism: str = "PLAIN"
+    kafka_security_protocol: str = "PLAINTEXT"   # PLAINTEXT / SASL_PLAINTEXT（开了 ACL 才改）
+    kafka_sasl_mechanism: str = "PLAIN"          # PLAIN / SCRAM-SHA-512，按「用户管理」里用户类型填
     kafka_sasl_user: str = ""
     kafka_sasl_password: str = ""
 
-    rocketmq_endpoints: str = ""     # 5.x gRPC Proxy 接入点，形如 rmq-xxx:8081
-    rocketmq_topic: str = "yuxm-demo-orders"
-    rocketmq_group: str = "yuxm-demo-timeout"
-    rocketmq_access_key: str = ""    # 开启 ACL 时填，本地/无 ACL 留空
+    # 5.x gRPC Proxy 内网接入地址，形如 rmq-xxx.rocketmq.sh.tcloud.tencentcloudmq.com:8080
+    rocketmq_endpoints: str = ""
+    rocketmq_topic: str = "yuxm-demo-orders"      # Topic 管理 → 新建
+    rocketmq_group: str = "yuxm-demo-timeout"     # Group 管理 → 新建
+    rocketmq_access_key: str = ""    # 「集群权限」启用 ACL 后添加角色生成的 AK/SK；未启用留空
     rocketmq_secret_key: str = ""
 
     @property

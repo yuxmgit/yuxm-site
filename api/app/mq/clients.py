@@ -11,6 +11,7 @@ from __future__ import annotations
 import inspect
 import json
 import logging
+import re
 import time
 from collections.abc import Callable
 from urllib.parse import unquote, urlparse
@@ -21,12 +22,43 @@ logger = logging.getLogger("mq-demo")
 
 
 def _compat_kwargs(cls, kwargs: dict) -> dict:
-    """按客户端版本的实际签名过滤参数，避免不同 kafka-python 版本 TypeError。"""
+    """按客户端版本的实际签名过滤参数；签名是 **configs 时原样返回。
+
+    kafka-python / kafka-python-ng 的 KafkaProducer、KafkaConsumer 都是
+    `__init__(**configs)`：若按签名过滤，bootstrap_servers 等配置会被全部丢掉，
+    客户端就会去连默认 localhost:9092，永远连不上云实例。
+    """
     try:
-        allowed = set(inspect.signature(cls).parameters)
+        sig = inspect.signature(cls)
+        if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()):
+            return kwargs
+        allowed = set(sig.parameters)
     except (TypeError, ValueError):
         return kwargs
     return {k: v for k, v in kwargs.items() if k in allowed}
+
+
+def _kafka_brokers() -> list[str]:
+    """CKafka 接入点：允许粘贴 `PLAINTEXT://host:9092` 或多个逗号分隔地址，统一成 host:port。"""
+    out = []
+    for item in (settings.kafka_bootstrap or "").split(","):
+        item = re.sub(r"^[a-z_]+://", "", item.strip(), flags=re.I).split("/")[0].strip()
+        if item:
+            out.append(item)
+    return out
+
+
+def _rocketmq_endpoints() -> str:
+    """5.x gRPC Proxy 接入点：只保留 host:port。
+
+    腾讯云控制台给的是 `rmq-xxx.rocketmq.sh.tcloud.tencentcloudmq.com:8080`；
+    兼容用户直接粘贴 `http://...:8080/` 或 `dns:///...:8080` 的形式，缺端口时补 :8080。
+    """
+    raw = (settings.rocketmq_endpoints or "").strip()
+    raw = re.sub(r"^[a-z_]+://+", "", raw, flags=re.I).split("/")[0].strip()
+    if raw and ":" not in raw:
+        raw = f"{raw}:8080"
+    return raw
 
 
 def config_complete(queue: str) -> bool:
@@ -84,8 +116,8 @@ def endpoint_of(queue: str) -> str:
         host, port, *_ = _rabbit_target()
         return f"{host}:{port}" if host else ""
     if queue == "kafka":
-        return settings.kafka_bootstrap
-    return settings.rocketmq_endpoints
+        return ",".join(_kafka_brokers())
+    return _rocketmq_endpoints()
 
 
 # ---------------- 生产端 ----------------
@@ -121,7 +153,7 @@ def send_cloud(queue: str, payload: dict) -> str:
         from kafka import KafkaProducer
 
         kwargs = {
-            "bootstrap_servers": settings.kafka_bootstrap.split(","),
+            "bootstrap_servers": _kafka_brokers(),
             "retries": 1,
             "max_block_ms": 3000,
             "request_timeout_ms": 4000,
@@ -148,7 +180,7 @@ def send_cloud(queue: str, payload: dict) -> str:
 
     creds = (Credentials(settings.rocketmq_access_key, settings.rocketmq_secret_key)
              if settings.rocketmq_access_key and settings.rocketmq_secret_key else Credentials())
-    cfg = ClientConfiguration(settings.rocketmq_endpoints, creds)
+    cfg = ClientConfiguration(_rocketmq_endpoints(), creds)
     producer = Producer(cfg, (settings.rocketmq_topic,))
     producer.startup()
     try:
@@ -186,7 +218,7 @@ def build_client(queue: str):
         from kafka import KafkaConsumer
 
         kwargs = {
-            "bootstrap_servers": settings.kafka_bootstrap.split(","),
+            "bootstrap_servers": _kafka_brokers(),
             "group_id": settings.kafka_group,
             "auto_offset_reset": "earliest",
             "enable_auto_commit": False,  # 处理完再手动提交 offset
@@ -206,7 +238,7 @@ def build_client(queue: str):
 
     creds = (Credentials(settings.rocketmq_access_key, settings.rocketmq_secret_key)
              if settings.rocketmq_access_key and settings.rocketmq_secret_key else Credentials())
-    cfg = ClientConfiguration(settings.rocketmq_endpoints, creds)
+    cfg = ClientConfiguration(_rocketmq_endpoints(), creds)
     consumer = SimpleConsumer(cfg, settings.rocketmq_group)
     consumer.startup()
     consumer.subscribe(settings.rocketmq_topic)
