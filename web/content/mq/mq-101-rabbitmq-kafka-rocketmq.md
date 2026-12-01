@@ -10,6 +10,10 @@ sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
 
 > 本章是零基础大章，配套代码在仓库 `examples/mq/` 目录：`docker-compose.yml` 一键拉起三套环境，三个 Python 脚本把同一套订单场景在三款 MQ 上各跑一遍。全章分 3 块（RabbitMQ / Kafka / RocketMQ）+ 横向对比 + 动手实验室。
+>
+> :::callout{type="tip" title="想深入单款 MQ？"}
+> 本站已把每款 MQ 扩展成独立系列：[RabbitMQ 从零到精通](/series/rabbitmq-zero-to-hero)、[Kafka 从零到精通](/series/kafka-zero-to-hero)、[RocketMQ 从零到精通](/series/rocketmq-zero-to-hero)，每款 4 章（入门 → 核心机制 → 可靠性 → 生产精通），全部配可跑练习代码。本章作为总览与选型指南食用最佳。
+> :::
 
 ## 1.0 为什么会有消息队列这个东西
 

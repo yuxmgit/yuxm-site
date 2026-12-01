@@ -16,7 +16,7 @@ export const CATEGORIES: CategoryMeta[] = [
   { key: 'oauth2', name: 'OAuth2', description: '授权码模式、GitHub/Gitee 登录、OIDC', icon: 'Shield', color: '#8B5CF6' },
   { key: 'python-frameworks', name: 'Python 框架', description: 'FastAPI / Flask / Django 对比实战', icon: 'Code', color: '#0EA5E9' },
   { key: 'git', name: 'Git 实战', description: '常用命令、分支合并两种方式、分支分配模型、GitHub 练习仓库', icon: 'GitBranch', color: '#F05032' },
-  { key: 'mq', name: '消息队列', description: 'RabbitMQ / Kafka / RocketMQ 零基础大章、Python + Docker 动手实验', icon: 'Inbox', color: '#F97316' },
+  { key: 'mq', name: '消息队列', description: 'RabbitMQ / Kafka / RocketMQ 各自从零到精通：环境搭建、核心机制、可靠性、生产实践，全部配 Python + Docker 可跑练习', icon: 'Inbox', color: '#F97316' },
   // 新增 category 时：① 在 content/<key>/ 放 Markdown；② 在此登记；③ 同步 api/app/api/posts.py 的 VALID_CATEGORIES
 ]
 
@@ -41,7 +41,10 @@ export const SERIES: SeriesMeta[] = [
   { key: 'redis-reliability-lab', category: 'redis-cluster', title: 'Redis 可靠性与集群实录', description: '数据可靠性阶梯 + 3主3从故障转移实录' },
   { key: 'deploy-in-action', category: 'docker', title: '本站部署实录', description: '从裸机到全栈上线：每条命令带注释，含 Redis Cluster 与 MySQL 主从配置详解' },
   { key: 'git-in-action', category: 'git', title: 'Git 命令实战入门', description: '常用命令、merge/rebase 两种合并、main/develop/release 分支分配、GitHub 练习仓库' },
-  { key: 'mq-in-action', category: 'mq', title: '消息队列三驾马车·0基础', description: 'RabbitMQ、Kafka、RocketMQ 大章：生动比喻、三款对比、Python + Docker 动手实验室' }
+  { key: 'mq-in-action', category: 'mq', title: '消息队列三驾马车·0基础', description: 'RabbitMQ、Kafka、RocketMQ 大章：生动比喻、三款对比、Python + Docker 动手实验室' },
+  { key: 'rabbitmq-zero-to-hero', category: 'mq', title: 'RabbitMQ 从零到精通', description: '环境搭建 → 交换机路由 → 可靠性三板斧 → 延迟队列/仲裁队列/生产清单，每章配可跑练习' },
+  { key: 'kafka-zero-to-hero', category: 'mq', title: 'Kafka 从零到精通', description: '核心概念 → 生产者深入 → 消费者与 Rebalance → 顺序/Exactly-Once/堆积治理' },
+  { key: 'rocketmq-zero-to-hero', category: 'mq', title: 'RocketMQ 从零到精通', description: '架构部署 → 消息类型（定时/事务）→ 重试死信幂等 → 堆积治理与生产清单' }
 ]
 
 export function getSeries(key: string): SeriesMeta | undefined {
