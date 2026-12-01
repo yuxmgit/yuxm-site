@@ -72,11 +72,13 @@ class Settings(BaseSettings):
     mq_mode: str = "auto"
     mq_demo_delay_seconds: int = 8   # RocketMQ 定时消息演示的延迟秒数
 
-    rabbitmq_host: str = ""          # Vhost 接入点域名/IP（控制台 → Vhost → 查看接入点）
+    # Serverless 版无需建集群；AMQP 只用账号密码，不需要 AK/SK（CAM 策略只管控制台/云 API）
+    rabbitmq_host: str = ""          # Vhost 接入点域名/IP（控制台 → Vhost → 查看接入点，不带 amqp:// 与端口）
     rabbitmq_port: int = 5672
-    rabbitmq_vhost: str = "/"        # Serverless 版填 Vhost 名称，如 yuxm-addon-rabbitmq-standalone
+    rabbitmq_vhost: str = "/"        # 填 Vhost 名称，如 yuxm-rabbitmq-vhost（留 / 会连到 default vhost）
     rabbitmq_user: str = ""
     rabbitmq_password: str = ""
+    rabbitmq_auto_declare: bool = True  # 客户端自动声明 Exchange/Queue/绑定；云厂禁止时置 false 并在控制台手动建
     rabbitmq_exchange: str = "yuxm.demo.topic"
     rabbitmq_queue: str = "yuxm.demo.notify"
 

@@ -67,13 +67,14 @@ def send_cloud(queue: str, payload: dict) -> str:
         )
         with pika.BlockingConnection(params) as conn:
             ch = conn.channel()
-            ch.exchange_declare(exchange=settings.rabbitmq_exchange, exchange_type="topic", durable=True)
-            ch.queue_declare(queue=settings.rabbitmq_queue, durable=True)
-            ch.queue_bind(
-                queue=settings.rabbitmq_queue,
-                exchange=settings.rabbitmq_exchange,
-                routing_key="order.#",
-            )
+            if settings.rabbitmq_auto_declare:  # Serverless 版禁止客户端声明时，改为控制台手动建好后关掉
+                ch.exchange_declare(exchange=settings.rabbitmq_exchange, exchange_type="topic", durable=True)
+                ch.queue_declare(queue=settings.rabbitmq_queue, durable=True)
+                ch.queue_bind(
+                    queue=settings.rabbitmq_queue,
+                    exchange=settings.rabbitmq_exchange,
+                    routing_key="order.#",
+                )
             ch.confirm_delivery()  # Publisher Confirm：确认 Broker 收下
             ch.basic_publish(
                 exchange=settings.rabbitmq_exchange,
@@ -151,9 +152,10 @@ def build_client(queue: str):
         )
         conn = pika.BlockingConnection(params)
         ch = conn.channel()
-        ch.exchange_declare(exchange=settings.rabbitmq_exchange, exchange_type="topic", durable=True)
-        ch.queue_declare(queue=settings.rabbitmq_queue, durable=True)
-        ch.queue_bind(queue=settings.rabbitmq_queue, exchange=settings.rabbitmq_exchange, routing_key="order.#")
+        if settings.rabbitmq_auto_declare:
+            ch.exchange_declare(exchange=settings.rabbitmq_exchange, exchange_type="topic", durable=True)
+            ch.queue_declare(queue=settings.rabbitmq_queue, durable=True)
+            ch.queue_bind(queue=settings.rabbitmq_queue, exchange=settings.rabbitmq_exchange, routing_key="order.#")
         ch.basic_qos(prefetch_count=16)
         return (conn, ch)
 

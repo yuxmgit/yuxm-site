@@ -303,7 +303,7 @@ const summaryCards = computed(() => {
         <p class="text-[11px] leading-5 text-slate-400">
           参数写在 <code class="font-mono text-slate-500">deploy/.env</code>（模板见根目录 <code class="font-mono text-slate-500">.env.example</code> 末尾），compose 通过 env_file 自动注入 api 容器，改完 <code class="font-mono text-slate-500">docker compose up -d api</code> 生效。
           取值位置：TDMQ RabbitMQ → Vhost「查看接入点」+「用户与权限」；CKafka → 实例「接入方式」VPC 内网地址；TDMQ RocketMQ 5.x → 集群「接入点」gRPC Proxy（需先建 Topic/Group）。
-          三款实例需与 CVM 同地域同 VPC、安全组放通；子账号需授予 QcloudTDMQFullAccess。连不上时本页自动降级为内存模拟并给出原因，30 秒后自动重试云端。
+          RabbitMQ Serverless 版无需创建集群、无需 AccessKey/SecretKey，AMQP 只用账号密码；控制台顶部的 CAM 策略提示只影响子账号登录控制台，主账号可忽略。三款实例需与 CVM 同地域同 VPC、安全组放通。连不上时本页自动降级为内存模拟并给出原因，30 秒后自动重试云端。
         </p>
       </div>
     </template>
