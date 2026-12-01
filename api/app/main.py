@@ -3,6 +3,7 @@
 职责：装配路由、CORS、统一响应格式、异常处理、生命周期（Redis 连接、调度器、上传目录）。
 """
 import asyncio
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from app.core.config import settings
 from app.core.database import Base, engine
 from app.core.redis_client import close_redis, get_redis
 from app.core.scheduler import run_scheduler
+from app.mq.service import run_mq_manager
 
 API_PREFIX = "/api"
 
@@ -23,18 +25,31 @@ API_PREFIX = "/api"
 async def lifespan(app: FastAPI):
     # 启动时预热 Redis 连接，失败立即暴露配置问题
     await get_redis().ping()
-    # 开发环境自动建表；生产使用 alembic 迁移
-    if settings.app_env == "dev":
-        from app import models  # noqa: F401  确保模型已注册
+    # 开发环境自动建全表；生产使用 alembic 迁移
+    from app import models  # noqa: F401  确保模型已注册（含 mq_demo_events）
 
+    if settings.app_env == "dev":
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
-    # 上传目录（本地磁盘存储）
+    # MQ 演示表是新表：prod 下 alembic 迁移未跟进时也能自动补齐（checkfirst 幂等）。
+    # 建表失败（如无 DDL 权限）只告警，不影响主站启动；看板接口会返回数据库错误提示。
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(
+                lambda c: Base.metadata.tables["mq_demo_events"].create(c, checkfirst=True)
+            )
+    except Exception:  # noqa: BLE001
+        logging.getLogger("mq-demo").exception("mq_demo_events 建表失败，请补 alembic 迁移")
+    # 上传目录（COS 未配置时的本地回退存储，历史本地文件仍由此提供访问）
     Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
     # 轻量调度器：定时发布 / 每日快照 / 缓存预热
     scheduler_task = asyncio.create_task(run_scheduler())
+    # 消息队列演示流水线：3 个消费者线程 + 消费结果统一落库
+    mq_task = asyncio.create_task(run_mq_manager())
     yield
+    mq_task.cancel()
     scheduler_task.cancel()
+    await asyncio.gather(mq_task, scheduler_task, return_exceptions=True)
     await close_redis()
 
 
@@ -79,6 +94,7 @@ def create_app() -> FastAPI:
     from app.api.interactive import router as interactive_router
     from app.api.learning import router as learning_router
     from app.api.manage import router as manage_router
+    from app.api.mq import router as mq_router
     from app.api.posts import admin_router as posts_admin_router
     from app.api.posts import public_router as posts_public_router
     from app.api.search import router as search_router
@@ -95,10 +111,11 @@ def create_app() -> FastAPI:
     app.include_router(subscribe_router, prefix=API_PREFIX)
     app.include_router(admin_router, prefix=API_PREFIX)
     app.include_router(manage_router, prefix=API_PREFIX)
+    app.include_router(mq_router, prefix=API_PREFIX)
     app.include_router(posts_public_router, prefix=API_PREFIX)
     app.include_router(posts_admin_router, prefix=API_PREFIX)
 
-    # 上传文件静态服务（相对路径 /uploads/<file>，前端拼 apiBase 访问）
+    # 历史本地上传文件的静态服务（COS 已配置时新上传返回 COS 绝对 URL，不再落到这里）
     Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
     app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
 

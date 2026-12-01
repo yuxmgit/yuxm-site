@@ -49,6 +49,8 @@ services:
     restart: unless-stopped
     env_file:
       - .env   # 与 compose 变量插值共用同一份 deploy/.env（部署时 cp .env.example deploy/.env）
+      # 三款云 MQ 的 RABBITMQ_* / KAFKA_* / ROCKETMQ_* 全部由这份 .env 注入，
+      # 无需改 compose；参数说明与取值位置见根目录 .env.example 末尾「消息队列演示流水线」段。
     environment:
       MYSQL_HOST: mysql
       REDIS_HOST: redis

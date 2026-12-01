@@ -3,9 +3,7 @@
 与 admin.py 同为 /admin 前缀 + get_admin_user 鉴权，按域拆文件避免单文件过大。
 """
 import time
-import uuid
 from datetime import datetime
-from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
@@ -15,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.audit import write_audit
 from app.core.config import settings
 from app.core.constants import is_upload_allowed
+from app.core.cos_storage import save_upload
 from app.core.database import get_db
 from app.core.deps import get_admin_user
 from app.core.redis_client import get_redis
@@ -34,8 +33,6 @@ from app.api.search import HOT_KEY
 router = APIRouter(prefix="/admin", tags=["admin-manage"], dependencies=[Depends(get_admin_user)])
 
 START_TIME = time.time()
-
-UPLOAD_MAX_MB = 10
 
 
 # ---------------- 数据分析 ----------------
@@ -437,23 +434,24 @@ async def upload_file(
     admin: User = Depends(get_admin_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    """原始字节流上传（前端直接把文件作为 body 发送，无需 multipart 依赖）。"""
+    """原始字节流上传（前端直接把文件作为 body 发送，无需 multipart 依赖）。
+
+    配置 COS_* 后写入腾讯云对象存储并返回绝对 URL，否则落本地磁盘。
+    """
     if not is_upload_allowed(filename):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "不支持的文件类型")
     data = await request.body()
     if not data:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "文件内容为空")
-    if len(data) > UPLOAD_MAX_MB * 1024 * 1024:
-        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, f"文件超过 {UPLOAD_MAX_MB}MB 限制")
+    max_mb = settings.upload_max_mb
+    if len(data) > max_mb * 1024 * 1024:
+        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, f"文件超过 {max_mb}MB 限制")
     dot = filename.rfind(".")
     ext = filename[dot:].lower()
-    upload_dir = Path(settings.upload_dir)
-    upload_dir.mkdir(parents=True, exist_ok=True)
-    name = f"{datetime.now().strftime('%Y%m%d')}_{uuid.uuid4().hex[:8]}{ext}"
-    (upload_dir / name).write_bytes(data)
+    name, url = await save_upload(data, ext)
     await write_audit(db, admin, "upload", target=name, detail=f"{len(data)} bytes",
                       ip=request.client.host if request.client else "")
-    return {"code": 0, "message": "上传成功", "data": {"url": f"/uploads/{name}"}}
+    return {"code": 0, "message": "上传成功", "data": {"url": url}}
 
 
 # ---------------- 文章版本历史 ----------------

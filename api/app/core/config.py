@@ -13,9 +13,18 @@ class Settings(BaseSettings):
     app_port: int = 8000
     frontend_origin: str = "http://localhost:3000"
 
-    # 上传：本地磁盘存储（生产环境建议挂卷或换对象存储）
+    # 上传：配置 COS 后文件直接上传腾讯云对象存储并返回绝对 URL；
+    # 未配置（SecretId/Key/Bucket 为空）时回退本地磁盘存储，保证本地开发开箱即用
     upload_dir: str = "uploads"
     upload_max_mb: int = 10
+
+    # 腾讯云 COS 对象存储
+    cos_secret_id: str = ""
+    cos_secret_key: str = ""
+    cos_region: str = "ap-shanghai"
+    cos_bucket: str = ""
+    cos_prefix: str = "uploads"
+    cos_cdn_domain: str = ""
 
     # MySQL
     mysql_host: str = "127.0.0.1"
@@ -56,6 +65,34 @@ class Settings(BaseSettings):
     gitee_client_id: str = ""
     gitee_client_secret: str = ""
     gitee_redirect_uri: str = "http://localhost:3000/server/auth/gitee/callback"
+
+    # ---- 消息队列演示流水线：腾讯云 TDMQ RabbitMQ / CKafka / TDMQ RocketMQ ----
+    # mq_mode: auto=有配置就试云端、失败自动降级模拟；cloud=强制云端；simulation=纯内存模拟
+    # 全部通过环境变量注入（deploy/.env），不写代码里；未配置也能在后台完整演示
+    mq_mode: str = "auto"
+    mq_demo_delay_seconds: int = 8   # RocketMQ 定时消息演示的延迟秒数
+
+    rabbitmq_host: str = ""          # Vhost 接入点域名/IP（控制台 → Vhost → 查看接入点）
+    rabbitmq_port: int = 5672
+    rabbitmq_vhost: str = "/"        # Serverless 版填 Vhost 名称，如 yuxm-addon-rabbitmq-standalone
+    rabbitmq_user: str = ""
+    rabbitmq_password: str = ""
+    rabbitmq_exchange: str = "yuxm.demo.topic"
+    rabbitmq_queue: str = "yuxm.demo.notify"
+
+    kafka_bootstrap: str = ""        # CKafka VPC 内网接入点，形如 10.0.0.8:9092
+    kafka_topic: str = "yuxm-demo-events"
+    kafka_group: str = "yuxm-demo-audit"
+    kafka_security_protocol: str = "PLAINTEXT"   # PLAINTEXT / SASL_PLAINTEXT
+    kafka_sasl_mechanism: str = "PLAIN"
+    kafka_sasl_user: str = ""
+    kafka_sasl_password: str = ""
+
+    rocketmq_endpoints: str = ""     # 5.x gRPC Proxy 接入点，形如 rmq-xxx:8081
+    rocketmq_topic: str = "yuxm-demo-orders"
+    rocketmq_group: str = "yuxm-demo-timeout"
+    rocketmq_access_key: str = ""    # 开启 ACL 时填，本地/无 ACL 留空
+    rocketmq_secret_key: str = ""
 
     @property
     def mysql_url(self) -> str:

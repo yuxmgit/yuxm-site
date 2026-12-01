@@ -14,4 +14,5 @@ from app.models.extend import (  # noqa: F401
     LearningProgress,
     UserBadge,
 )
+from app.models.mq import MQDemoEvent  # noqa: F401
 from app.models.user import ArticleOverride, SiteSetting, User, UserIdentity, ViewLog  # noqa: F401
