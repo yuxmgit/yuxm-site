@@ -26,9 +26,12 @@ RUN apt-get update \
 # 与镜像默认 jenkins 用户的 HOME 不一致，--global 可能读不到。
 # 另一个关键：报错发生在 CpsScmFlowDefinition 加载 Jenkinsfile 之前的首次
 # fetch，Jenkinsfile 内的任何配置都来不及生效，只能固化在镜像/容器层。
+# 注意：curl 低速检测必须关闭。国内 CVM → GitHub 常低于 1KB/s，
+# 设 1000B/s + 60s 会让 fetch 直接以 "Operation too slow" 失败（status 128）；
+# 慢速链路交给 Jenkins 任务的 clone/fetch 超时兜底，而不是低速保护。
 RUN git config --system http.version HTTP/1.1 \
- && git config --system http.lowSpeedLimit 1000 \
- && git config --system http.lowSpeedTime 60 \
+ && git config --system http.lowSpeedLimit 0 \
+ && git config --system http.lowSpeedTime 0 \
  && git config --system --list
 
 USER jenkins
