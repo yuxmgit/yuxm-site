@@ -120,6 +120,17 @@ services:
     environment:
       # 2C4G 服务器：限制 JVM 堆内存，避免挤占业务服务
       JAVA_OPTS: -Xmx512m -Xms256m -Duser.timezone=Asia/Shanghai
+      # 国内直连 GitHub 时 git 的 GnuTLS 常报 recv error (-110)。这组环境变量由
+      # Jenkins 进程继承，作用于「加载 Jenkinsfile 之前」的 git fetch（写进
+      # Jenkinsfile 里的配置对这次 fetch 无效）；容器重建后依然生效。
+      # git >= 2.31 支持 GIT_CONFIG_* 注入，无需依赖容器内 HOME/.gitconfig。
+      GIT_CONFIG_COUNT: 3
+      GIT_CONFIG_KEY_0: http.version
+      GIT_CONFIG_VALUE_0: HTTP/1.1
+      GIT_CONFIG_KEY_1: http.lowSpeedLimit
+      GIT_CONFIG_VALUE_1: 1000
+      GIT_CONFIG_KEY_2: http.lowSpeedTime
+      GIT_CONFIG_VALUE_2: 60
     volumes:
       - jenkins_data:/var/jenkins_home                    # 任务/插件/凭据持久化
       - /var/run/docker.sock:/var/run/docker.sock         # 流水线构建镜像必需

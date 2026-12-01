@@ -17,8 +17,18 @@ RUN apt-get update \
     && echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://mirrors.aliyun.com/docker-ce/linux/debian $(. /etc/os-release && echo $VERSION_CODENAME) stable" \
       > /etc/apt/sources.list.d/docker.list \
     && apt-get update \
-    && apt-get install -y --no-install-recommends docker-ce-cli docker-compose-plugin \
+    && apt-get install -y --no-install-recommends docker-ce-cli docker-compose-plugin git \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
+
+# 国内直连 GitHub 的 GnuTLS 断流修复（recv error -110）。
+# 写系统级 /etc/gitconfig 而非 --global：compose 中 jenkins 以 root 运行，
+# 与镜像默认 jenkins 用户的 HOME 不一致，--global 可能读不到。
+# 另一个关键：报错发生在 CpsScmFlowDefinition 加载 Jenkinsfile 之前的首次
+# fetch，Jenkinsfile 内的任何配置都来不及生效，只能固化在镜像/容器层。
+RUN git config --system http.version HTTP/1.1 \
+ && git config --system http.lowSpeedLimit 1000 \
+ && git config --system http.lowSpeedTime 60 \
+ && git config --system --list
 
 USER jenkins
