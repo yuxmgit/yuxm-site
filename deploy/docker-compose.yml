@@ -79,8 +79,10 @@ services:
     environment:
       # 浏览器端 API 基址必须是公网可达地址（容器内地址 http://api:8000 浏览器
       # 无法解析，会导致所有客户端请求失败）。服务端 SSR 请求打公网地址经
-      # nginx 回环到 api，同样可用。换域名/IP 时同步修改。
-      NUXT_PUBLIC_API_BASE: http://49.234.202.181
+      # nginx 回环到 api，同样可用。
+      # 由 deploy/.env 的 SITE_URL 注入：备案 + HTTPS 后为 https://yuxm.site；
+      # 未配置时兜底为服务器 IP，避免换域名时漏改导致全站请求失败。
+      NUXT_PUBLIC_API_BASE: ${SITE_URL:-http://49.234.202.181}
     expose:
       - "3000"
     depends_on:
