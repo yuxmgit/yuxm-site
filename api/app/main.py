@@ -58,6 +58,9 @@ def create_app() -> FastAPI:
         title="yuxm-site API",
         version="0.1.0",
         lifespan=lifespan,
+        # nginx 只把 /api/ 反代到后端：规范也必须挂在该前缀下，否则生产环境
+        # 浏览器请求 /openapi.json 会落到前端 Nuxt 而 404（API 文档页空白）。
+        openapi_url="/api/openapi.json",
         docs_url=None if settings.app_env == "prod" else "/api/docs",
         redoc_url=None,
     )

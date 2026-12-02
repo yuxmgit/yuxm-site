@@ -155,9 +155,12 @@ def send_cloud(queue: str, payload: dict) -> str:
         kwargs = {
             "bootstrap_servers": _kafka_brokers(),
             "retries": 1,
-            "max_block_ms": 3000,
             "request_timeout_ms": 4000,
         }
+        # KafkaProducer 支持 max_block_ms，KafkaConsumer 不支持；误传给不认识它的
+        # 客户端会抛 KafkaConfigurationError: Unrecognized configs: {max_block_ms}。
+        if "max_block_ms" in (getattr(KafkaProducer, "DEFAULT_CONFIG", None) or {}):
+            kwargs["max_block_ms"] = 3000
         if settings.kafka_security_protocol.upper().startswith("SASL"):
             kwargs.update({
                 "security_protocol": settings.kafka_security_protocol,
@@ -222,9 +225,11 @@ def build_client(queue: str):
             "group_id": settings.kafka_group,
             "auto_offset_reset": "earliest",
             "enable_auto_commit": False,  # 处理完再手动提交 offset
-            "max_block_ms": 3000,
             "request_timeout_ms": 5000,
         }
+        # KafkaConsumer 没有 max_block_ms（见上方 Producer 处说明），按实际版本决定是否传
+        if "max_block_ms" in (getattr(KafkaConsumer, "DEFAULT_CONFIG", None) or {}):
+            kwargs["max_block_ms"] = 3000
         if settings.kafka_security_protocol.upper().startswith("SASL"):
             kwargs.update({
                 "security_protocol": settings.kafka_security_protocol,

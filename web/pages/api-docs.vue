@@ -8,7 +8,7 @@ const { isLoggedIn, authFetch } = useAuth()
 interface Operation { path: string; method: string; summary: string; operationId: string }
 interface Spec { paths: Record<string, Record<string, { summary?: string; tags?: string[]; operationId?: string }>> }
 
-const { data: spec, error: specError } = await useFetch<Spec>('/openapi.json', {
+const { data: spec, error: specError } = await useFetch<Spec>('/api/openapi.json', {
   baseURL: config.public.apiBase,
   server: false
 })
@@ -55,7 +55,7 @@ const tryGet = async (op: Operation) => {
   trying.value = key
   tryResult.value = null
   try {
-    const res = await authFetch<{ code?: number; message?: string }>(`/api${op.path}`)
+    const res = await authFetch<{ code?: number; message?: string }>(op.path)
     tryResult.value = { key, status: '200 OK', body: JSON.stringify(res, null, 2) }
   } catch (err: unknown) {
     const e = err as { data?: unknown; message?: string }
@@ -95,7 +95,7 @@ useSeoMeta({
     </header>
 
     <div v-if="specError" class="rounded-xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-400 dark:border-slate-600">
-      无法读取 OpenAPI 规范（{{ config.public.apiBase }}/openapi.json），请确认后端已启动。
+      无法读取 OpenAPI 规范（{{ config.public.apiBase }}/api/openapi.json），请确认后端已启动。
     </div>
 
     <section v-for="g in filteredGroups" :key="g.tag" class="mb-8">
@@ -106,7 +106,7 @@ useSeoMeta({
       <div class="site-card divide-y divide-slate-100 overflow-hidden dark:divide-slate-700/60">
         <div v-for="op in g.ops" :key="op.method + op.path" class="flex flex-wrap items-center gap-3 px-4 py-3">
           <span class="w-16 shrink-0 rounded px-2 py-0.5 text-center font-mono text-[11px] font-bold uppercase" :class="METHOD_COLORS[op.method]">{{ op.method }}</span>
-          <code class="min-w-0 flex-1 truncate font-mono text-sm text-slate-700 dark:text-slate-200">/api{{ op.path }}</code>
+          <code class="min-w-0 flex-1 truncate font-mono text-sm text-slate-700 dark:text-slate-200">{{ op.path }}</code>
           <span class="hidden text-xs text-slate-400 sm:block">{{ op.summary }}</span>
           <button
             v-if="op.method === 'get' && !op.path.includes('{')"
