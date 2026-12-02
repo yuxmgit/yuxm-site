@@ -1,0 +1,1 @@
+import{c as e,o as t}from"./Be_tAu7m.js";import{i as n}from"#entry";var r=t(t=>{if(t.path===`/admin/login`)return;let r=n();if(r.restore(),!r.isLoggedIn.value||!r.isAdmin.value)return e(`/admin/login`)});export{r as default};

@@ -7,6 +7,9 @@ const { isDark, toggle } = useDarkMode()
 const { open } = useLoginModal()
 const { isLoggedIn, user, logout, logoutAll, isAdmin } = useAuth()
 const config = useRuntimeConfig()
+// 站点名称后台可改（site_name），未配置时用构建默认值
+const siteSettings = useSiteSettings()
+const siteName = computed(() => siteSettings.value.site_name || config.public.siteName)
 
 const mobileOpen = ref(false)
 const catOpen = ref(false)
@@ -149,7 +152,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     <nav class="mx-auto flex h-full max-w-6xl items-center justify-between px-4">
       <NuxtLink to="/" class="flex items-center gap-2">
         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary-brand to-cyan-400 font-mono text-sm font-bold text-white shadow-sm">Y</span>
-        <span class="text-lg font-semibold">虞先森的技术站</span>
+        <span class="text-lg font-semibold">{{ siteName }}</span>
       </NuxtLink>
 
       <!-- 桌面端导航 -->

@@ -5,6 +5,16 @@ import type { ArticleMeta, DbArticleRow } from '~/composables/useArticleMeta'
 
 const config = useRuntimeConfig()
 
+// 站点设置：站点名 / Hero 简介 / SEO 描述后台可改，未配置时用下面的默认文案
+const siteSettings = useSiteSettings()
+const siteName = computed(() => siteSettings.value.site_name || config.public.siteName)
+const heroIntro = computed(() => siteSettings.value.hero_intro ||
+  '你正在访问的这个网站，就是我的架构实践：Nuxt3 SSR/SSG + FastAPI + MySQL + Redis + ' +
+  'JWT 黑名单踢下线 + OAuth2 + Docker Compose + Jenkins 流水线。' +
+  '每一篇教程标注「本站实际使用的方案」，代码全部开源；消息队列等大章还配了 Python + Docker 一键实验。')
+const seoDescription = computed(() => siteSettings.value.seo_description ||
+  '零基础技术教程站：Redis 集群、MySQL 主从、Jenkins 流水线、Docker、消息队列（RabbitMQ/Kafka/RocketMQ）、JWT、OAuth2、Python 框架实战。本站自身架构即教程的最佳示例。')
+
 // 最新文章：content 目录静态文章 + 后台在线文章合并，日期倒序取 6 篇
 const { data: latestDocs } = await useAsyncData('latest-posts', () =>
   queryCollection('content')
@@ -62,8 +72,8 @@ const highlights = [
 ]
 
 useSeoMeta({
-  title: '虞先森的技术站 | Redis · MySQL · Docker · 消息队列 · JWT · OAuth2',
-  description: '零基础技术教程站：Redis 集群、MySQL 主从、Jenkins 流水线、Docker、消息队列（RabbitMQ/Kafka/RocketMQ）、JWT、OAuth2、Python 框架实战。本站自身架构即教程的最佳示例。'
+  title: () => `${siteName.value} | Redis · MySQL · Docker · 消息队列 · JWT · OAuth2`,
+  description: () => seoDescription.value
 })
 </script>
 
@@ -79,11 +89,7 @@ useSeoMeta({
         <h1 class="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
           写教程，也在<span class="bg-gradient-to-r from-primary-brand to-cyan-500 bg-clip-text text-transparent">跑</span>教程
         </h1>
-        <p class="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300">
-          你正在访问的这个网站，就是我的架构实践：Nuxt3 SSR/SSG + FastAPI + MySQL + Redis +
-          JWT 黑名单踢下线 + OAuth2 + Docker Compose + Jenkins 流水线。
-          每一篇教程标注「本站实际使用的方案」，代码全部开源；消息队列等大章还配了 Python + Docker 一键实验。
-        </p>
+        <p class="mx-auto mb-8 max-w-2xl whitespace-pre-line text-base leading-relaxed text-slate-600 dark:text-slate-300">{{ heroIntro }}</p>
         <div class="mb-10 flex items-center justify-center gap-3">
           <a
             :href="config.public.githubUrl"

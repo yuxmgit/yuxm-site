@@ -21,7 +21,7 @@ sourceRepo: https://github.com/yuxiangming/yuxm-site
 
 | 代际 | 方案 | 一句话原理 |
 |---|---|---|
-| 第一代 | Cookie | 服务器把信息直接写在你的浏览器里 |
+| 第一代 | Cookie | 服务器把信息直接写在你的浏览器里 | 
 | 第二代 | Session | 服务器自己记账本，你只领一个编号 |
 | 第三代 | Token (JWT) | 服务器给你一张防伪签名卡片，信息写在卡上 |
 

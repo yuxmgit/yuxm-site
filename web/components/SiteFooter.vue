@@ -7,16 +7,9 @@ import type { BeianFields } from '~/composables/useBeian'
 const config = useRuntimeConfig()
 const year = new Date().getFullYear()
 
-interface SettingsResponse { code: number; message?: string; data: BeianFields }
-
-const { data: resp } = await useFetch<SettingsResponse>('/api/site/settings', {
-  baseURL: config.public.apiBase,
-  key: 'site-settings-footer',
-  server: true,
-  default: () => ({ code: 0, data: {} as BeianFields })
-})
-
-const beian = computed<BeianFields>(() => resp.value?.data || {})
+// 备案信息与 Header / 首页共用 useSiteSettings（同 key 去重，SSR 只请求一次）
+const settings = useSiteSettings()
+const beian = computed<BeianFields>(() => settings.value as BeianFields)
 const policeUrl = computed(() => policeBeianUrl(beian.value))
 
 // 友情链接（后台可配，/api/site/links）

@@ -1,0 +1,1 @@
+var e=`https://beian.miit.gov.cn/`;function t(e){return(e.police_code||``).trim()||(e.police||``).match(/\d{6,}/)?.[0]||``}function n(e){let n=t(e);return n?`https://beian.mps.gov.cn/#/query/webSearch?code=${encodeURIComponent(n)}`:`https://beian.mps.gov.cn/`}export{n,e as t};

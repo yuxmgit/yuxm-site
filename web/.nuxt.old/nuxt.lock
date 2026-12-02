@@ -1,0 +1,11 @@
+{
+  "pid": 33632,
+  "startedAt": 1795165557803,
+  "interactive": true,
+  "command": "dev",
+  "cwd": "I:/work-body-dir/yuxm-site/web",
+  "parentPid": 71320,
+  "port": 3000,
+  "hostname": "::1",
+  "url": "http://[::1]:3000"
+}

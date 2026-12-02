@@ -17,7 +17,7 @@ const fields: Field[] = [
   { key: 'seo_description', label: 'SEO 描述', group: '基础信息', type: 'textarea' },
   { key: 'hero_intro', label: '首页 Hero 简介', group: '基础信息', type: 'textarea' },
   { key: 'announcement', label: '全站公告', group: '基础信息', help: '留空则不展示' },
-  { key: 'icp', label: 'ICP 备案号', group: '备案信息', placeholder: '粤ICP备XXXXXXXX号', help: '备案通过后填写，首页底部自动链接到工信部 beian.miit.gov.cn' },
+  { key: 'icp', label: 'ICP 备案号', group: '备案信息', placeholder: '粤ICP备XXXXXXXX号-1', help: '填本网站的「网站备案号」（带 -N 后缀，如 ...号-2），不是备案页顶部的主体备案号「粤ICP备XXXXXXXX号」；首页底部自动链接到工信部 beian.miit.gov.cn' },
   { key: 'police', label: '公安网备号', group: '备案信息', placeholder: '京公网安备 11010802036736号', help: '完整展示文案；首页底部自动链接到公安部备案查询' },
   { key: 'police_code', label: '公安备案查询编号', group: '备案信息', placeholder: '11010802036736', help: '备案号中的数字；留空会自动从上面的文案提取' },
   { key: 'github_url', label: 'GitHub 主页', group: '开源链接' },
