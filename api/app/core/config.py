@@ -84,7 +84,7 @@ class Settings(BaseSettings):
 
     # CKafka 内网接入点 host:port（通常 :9092）；Topic 与 Consumer Group 必须先在控制台建好
     kafka_bootstrap: str = ""
-    kafka_topic: str = "yuxm-demo-events"
+    kafka_topic: str = "yuxm-demo-events"     # 填控制台「名称」列（如 kafkaTopic01），不是 topic-xxx 的 Topic ID
     kafka_group: str = "yuxm-demo-audit"
     kafka_security_protocol: str = "PLAINTEXT"   # PLAINTEXT / SASL_PLAINTEXT（开了 ACL 才改）
     kafka_sasl_mechanism: str = "PLAIN"          # PLAIN / SCRAM-SHA-512，按「用户管理」里用户类型填
