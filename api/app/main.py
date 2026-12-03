@@ -85,7 +85,9 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(request, exc):  # noqa: ANN001
-        # 统一兜底：任何未处理异常返回 500，不向客户端泄漏堆栈
+        # 统一兜底：任何未处理异常返回 500，不向客户端泄漏堆栈；
+        # 堆栈只写服务端日志（OAuth 换 token 超时等问题靠这里定位）
+        logging.getLogger("unhandled").exception("未处理异常 %s %s", request.method, request.url.path)
         return JSONResponse(status_code=500, content={"code": 500, "message": "服务器内部错误"})
 
     @app.get("/api/health")

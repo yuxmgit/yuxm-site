@@ -18,7 +18,7 @@ onMounted(() => {
     }
     history.replaceState(null, '', window.location.pathname)
   } else if (route.query.auth_error) {
-    console.error('OAuth 登录失败:', route.query.auth_error)
+    console.error('OAuth 登录失败:', route.query.auth_error, route.query.auth_reason || '')
     router.replace({ path: route.path, query: {} })
   }
 })

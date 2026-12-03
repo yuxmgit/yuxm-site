@@ -20,6 +20,8 @@ export default defineEventHandler(async (event) => {
     return sendRedirect(event, `/#auth_callback=${payload}`)
   } catch (err) {
     console.error('Gitee OAuth 回调失败', err)
-    return sendRedirect(event, '/?auth_error=gitee_callback_failed')
+    const e = err as { data?: { message?: string }; message?: string }
+    const reason = encodeURIComponent(e.data?.message || e.message || 'unknown')
+    return sendRedirect(event, `/?auth_error=gitee_callback_failed&auth_reason=${reason}`)
   }
 })

@@ -23,6 +23,11 @@ export default defineEventHandler(async (event) => {
     return sendRedirect(event, `/#auth_callback=${payload}`)
   } catch (err) {
     console.error('GitHub OAuth 回调失败', err)
-    return sendRedirect(event, '/?auth_error=github_callback_failed')
+    // 把后端返回的 message 带回前端（只带业务文案，不含堆栈/密钥）：
+    // 否则页面只有一个笼统的 github_callback_failed，无法区分 state 过期、
+    // GitHub 网络超时、client_secret 配错还是回调地址不一致。
+    const e = err as { data?: { message?: string }; message?: string }
+    const reason = encodeURIComponent(e.data?.message || e.message || 'unknown')
+    return sendRedirect(event, `/?auth_error=github_callback_failed&auth_reason=${reason}`)
   }
 })
