@@ -83,6 +83,8 @@ services:
       # 由 deploy/.env 的 SITE_URL 注入：备案 + HTTPS 后为 https://yuxm.site；
       # 未配置时兜底为服务器 IP，避免换域名时漏改导致全站请求失败。
       NUXT_PUBLIC_API_BASE: ${SITE_URL:-http://49.234.202.181}
+      # Cloudflare Turnstile Site Key（公开值，可在前端出现）；SecretKey 仅 api 使用，走上方 env_file
+      NUXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
     expose:
       - "3000"
     depends_on:

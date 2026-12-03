@@ -1,10 +1,13 @@
 <script setup lang="ts">
 // 登录弹窗：手机验证码 / GitHub / Gitee 三种方式 Tab 切换
+// Turnstile 人机验证：配置了 NUXT_PUBLIC_TURNSTILE_SITE_KEY 才显示；
+// token 随发短信/账号密码登录请求提交，后端做 siteverify 二次校验
 import { X } from 'lucide-vue-next'
 
 const config = useRuntimeConfig()
 const { isOpen, close } = useLoginModal()
 const { setAuth } = useAuth()
+const { containerRef, token, enabled: turnstileEnabled, render: renderTurnstile, reset: resetTurnstile, cleanup: cleanupTurnstile } = useTurnstile()
 
 const tab = ref<'sms' | 'password' | 'oauth'>('sms')
 const phone = ref('')
@@ -22,6 +25,16 @@ const password = ref('')
 const nickname = ref('')
 
 let timer: ReturnType<typeof setInterval> | null = null
+
+// 弹窗打开后渲染 Turnstile widget（容器在 v-if 内，需等 nextTick）；关闭时移除
+watch(isOpen, async (open) => {
+  if (open) {
+    await nextTick()
+    renderTurnstile()
+  } else {
+    cleanupTurnstile()
+  }
+})
 
 const startCountdown = () => {
   countdown.value = 60
@@ -45,12 +58,17 @@ const sendCode = async () => {
     errorMsg.value = '请输入正确的手机号'
     return
   }
+  if (turnstileEnabled && !token.value) {
+    errorMsg.value = '请先完成人机验证'
+    return
+  }
   sending.value = true
   try {
     const res = await $fetch<{ code: number; message: string; data: { dev_code?: string } | null }>(
       '/api/auth/sms/send',
-      { baseURL: config.public.apiBase, method: 'POST', body: { phone: phone.value } }
+      { baseURL: config.public.apiBase, method: 'POST', body: { phone: phone.value, turnstile_token: token.value } }
     )
+    resetTurnstile() // token 一次性，倒计时结束后重发需重新验证
     startCountdown()
     if (res.data?.dev_code) {
       devCode.value = `开发模式（未配置腾讯云 SMS），验证码：${res.data.dev_code}`
@@ -58,6 +76,7 @@ const sendCode = async () => {
   } catch (err: unknown) {
     const e = err as { data?: { message?: string } }
     errorMsg.value = e?.data?.message || '验证码发送失败'
+    resetTurnstile()
   } finally {
     sending.value = false
   }
@@ -95,13 +114,17 @@ const accountSubmit = async () => {
     errorMsg.value = '用户名不能为空，密码至少 8 位'
     return
   }
+  if (turnstileEnabled && !token.value) {
+    errorMsg.value = '请先完成人机验证'
+    return
+  }
   loggingIn.value = true
   try {
     const url = accountMode.value === 'login' ? '/api/auth/login' : '/api/auth/register'
     const body =
       accountMode.value === 'login'
-        ? { username: username.value, password: password.value }
-        : { username: username.value, password: password.value, nickname: nickname.value }
+        ? { username: username.value, password: password.value, turnstile_token: token.value }
+        : { username: username.value, password: password.value, nickname: nickname.value, turnstile_token: token.value }
     const res = await $fetch<{
       code: number
       data: { access_token: string; refresh_token: string; user: never }
@@ -111,6 +134,7 @@ const accountSubmit = async () => {
   } catch (err: unknown) {
     const e = err as { data?: { message?: string } }
     errorMsg.value = e?.data?.message || (accountMode.value === 'login' ? '登录失败' : '注册失败')
+    resetTurnstile()
   } finally {
     loggingIn.value = false
   }
@@ -167,6 +191,10 @@ const oauthLogin = async (provider: 'github' | 'gitee') => {
             @click="tab = 'oauth'"
           >第三方</button>
         </div>
+
+        <!-- Turnstile 人机验证：短信/账号密码两个 tab 显示，第三方 tab 无需；
+             未配置 Site Key 时 enabled=false，widget 脚本不加载 -->
+        <div v-show="tab !== 'oauth'" ref="containerRef" class="mb-3 flex justify-center" />
 
         <div v-if="tab === 'sms'" class="space-y-3">
           <input

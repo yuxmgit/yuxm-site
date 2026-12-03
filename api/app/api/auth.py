@@ -23,6 +23,7 @@ from app.core.security import (
     new_oauth_state,
     verify_password,
 )
+from app.core.turnstile import TurnstileError, verify_turnstile
 from app.models.user import User, UserIdentity
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -54,6 +55,7 @@ OAUTH_CONFIG = {
 
 class SmsSendRequest(BaseModel):
     phone: str = Field(pattern=r"^1[3-9]\d{9}$")
+    turnstile_token: str = Field(default="", max_length=2048)
 
 
 class SmsLoginRequest(BaseModel):
@@ -64,6 +66,7 @@ class SmsLoginRequest(BaseModel):
 class AdminLoginRequest(BaseModel):
     username: str
     password: str
+    turnstile_token: str = Field(default="", max_length=2048)
 
 
 class RegisterRequest(BaseModel):
@@ -72,6 +75,7 @@ class RegisterRequest(BaseModel):
     username: str = Field(pattern=r"^[A-Za-z0-9_]{3,32}$")
     password: str = Field(min_length=8, max_length=64)
     nickname: str = Field(default="", max_length=32)
+    turnstile_token: str = Field(default="", max_length=2048)
 
 
 class AccountLoginRequest(BaseModel):
@@ -79,6 +83,7 @@ class AccountLoginRequest(BaseModel):
 
     username: str
     password: str
+    turnstile_token: str = Field(default="", max_length=2048)
 
 
 class ProfileUpdateRequest(BaseModel):
@@ -129,6 +134,15 @@ async def _ensure_ver(redis, user: User) -> None:
 # ---------------- 短信验证码 ----------------
 
 
+async def _guard_turnstile(token: str, request: Request) -> None:
+    """Turnstile 前置校验：未配置密钥时跳过（开发模式），未通过返回 400。"""
+    ip = request.client.host if request.client else ""
+    try:
+        await verify_turnstile(token, ip)
+    except TurnstileError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
+
+
 def _send_sms(phone: str, code: str) -> None:
     """调用腾讯云 SMS；未配置密钥时降级为控制台输出（仅限开发环境）。"""
     if not settings.sms_secret_id:
@@ -157,6 +171,8 @@ def _send_sms(phone: str, code: str) -> None:
 async def sms_send(body: SmsSendRequest, request: Request, db: AsyncSession = Depends(get_db)) -> dict:
     redis = get_redis()
     ip = request.client.host if request.client else "unknown"
+    # 人机验证前置：被机器人打的请求连限频计数都不消耗
+    await _guard_turnstile(body.turnstile_token, request)
     try:
         await check_sms_rate_limit(redis, body.phone, ip, settings.sms_resend_interval_seconds)
     except RateLimitError as exc:
@@ -214,6 +230,8 @@ async def admin_login(
     redis = get_redis()
     ip = request.client.host if request.client else "unknown"
 
+    # 0. 人机验证前置：滑块都过不了的请求直接 400
+    await _guard_turnstile(body.turnstile_token, request)
     # 1. 锁定检查前置：被锁定的请求在 bcrypt 校验前就被 O(1) 拒绝，防 CPU 打满
     try:
         await check_login_lock(redis, body.username, ip)
@@ -246,11 +264,14 @@ async def admin_login(
 
 
 @router.post("/register")
-async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db)) -> dict:
+async def register(
+    body: RegisterRequest, request: Request, db: AsyncSession = Depends(get_db)
+) -> dict:
     """开放注册：创建 role=user 账号并直接签发 token（注册即登录）。
 
     username 全局唯一（与管理员账号同一字段），password 仅存 bcrypt 哈希。
     """
+    await _guard_turnstile(body.turnstile_token, request)
     from sqlalchemy import select
 
     result = await db.execute(select(User).where(User.username == body.username))
@@ -277,6 +298,7 @@ async def account_login(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     """普通用户密码登录：与管理员登录相同的风控（锁定 + 失败计数），不限角色。"""
+    await _guard_turnstile(body.turnstile_token, request)
     from sqlalchemy import select
 
     from app.core.login_guard import (

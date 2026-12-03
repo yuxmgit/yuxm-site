@@ -66,6 +66,12 @@ class Settings(BaseSettings):
     gitee_client_secret: str = ""
     gitee_redirect_uri: str = "http://localhost:3000/server/auth/gitee/callback"
 
+    # Cloudflare Turnstile 人机验证（登录/发短信前置）
+    # site_key 公开、经 NUXT_PUBLIC_TURNSTILE_SITE_KEY 注入前端；secret_key 保密、仅后端使用。
+    # 未配置 secret_key 时后端跳过校验（本地开发），生产必须在 deploy/.env 配置。
+    turnstile_site_key: str = ""
+    turnstile_secret_key: str = ""
+
     # ---- 消息队列演示流水线：腾讯云 TDMQ RabbitMQ / CKafka / TDMQ RocketMQ ----
     # mq_mode: auto=有配置就试云端、失败自动降级模拟；cloud=强制云端；simulation=纯内存模拟
     # 全部通过环境变量注入（deploy/.env），不写代码里；未配置也能在后台完整演示

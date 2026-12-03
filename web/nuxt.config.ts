@@ -46,7 +46,10 @@ export default defineNuxtConfig({
       apiBase: 'http://localhost:8000',
       siteName: '虞先森的技术站',
       githubUrl: 'https://github.com/yuxiangming',
-      giteeUrl: 'https://gitee.com/yuxiangming'
+      giteeUrl: 'https://gitee.com/yuxiangming',
+      // Cloudflare Turnstile Site Key（公开，可出现在前端）；生产由 NUXT_PUBLIC_TURNSTILE_SITE_KEY 覆盖
+      // 未配置时登录/注册表单自动隐藏人机验证组件并跳过 token
+      turnstileSiteKey: ''
     }
   },
 

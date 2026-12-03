@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // 管理端登录：账号密码（初始 yuxiangming / yuxiangming，上线后必须修改）
+// Turnstile 人机验证：配置 NUXT_PUBLIC_TURNSTILE_SITE_KEY 后显示并前置校验
 import { Lock, User } from 'lucide-vue-next'
 
 definePageMeta({ layout: 'admin' })
@@ -7,11 +8,15 @@ definePageMeta({ layout: 'admin' })
 const config = useRuntimeConfig()
 const { setAuth } = useAuth()
 const router = useRouter()
+const { containerRef, token, enabled: turnstileEnabled, render: renderTurnstile, reset: resetTurnstile } = useTurnstile()
 
 const username = ref('')
 const password = ref('')
 const errorMsg = ref('')
 const loading = ref(false)
+
+// 页面挂载后渲染 Turnstile widget（site key 未配置时为空操作）
+onMounted(() => renderTurnstile())
 
 const doLogin = async () => {
   errorMsg.value = ''
@@ -19,17 +24,22 @@ const doLogin = async () => {
     errorMsg.value = '请输入用户名和密码'
     return
   }
+  if (turnstileEnabled && !token.value) {
+    errorMsg.value = '请先完成人机验证'
+    return
+  }
   loading.value = true
   try {
     const res = await $fetch<{ code: number; data: { access_token: string; refresh_token: string; user: never } }>(
       '/api/auth/admin/login',
-      { baseURL: config.public.apiBase, method: 'POST', body: { username: username.value, password: password.value } }
+      { baseURL: config.public.apiBase, method: 'POST', body: { username: username.value, password: password.value, turnstile_token: token.value } }
     )
     setAuth(res.data)
     router.push('/admin')
   } catch (err: unknown) {
     const e = err as { data?: { message?: string } }
     errorMsg.value = e?.data?.message || '登录失败'
+    resetTurnstile()
   } finally {
     loading.value = false
   }
@@ -65,6 +75,8 @@ const doLogin = async () => {
             @keyup.enter="doLogin"
           />
         </div>
+        <!-- Turnstile 人机验证（未配置 Site Key 时不渲染） -->
+        <div ref="containerRef" class="flex justify-center" />
         <button
           class="w-full cursor-pointer rounded-lg bg-primary-brand px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
           :disabled="loading"
