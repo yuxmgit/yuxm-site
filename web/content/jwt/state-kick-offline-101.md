@@ -9,6 +9,8 @@ date: 2026-11-24
 sourceRepo: https://github.com/yuxiangming/yuxm-site
 ---
 
+> **本站对照**：本文即本站真实实现的记录，对应代码在 `api/app/core/security.py`：本站不用 Session，而是 JWT 双 token + Redis jti 黑名单（`auth:bl:{jti}`）与版本号（`auth:ver:{user_id}`）实现踢下线，登出写黑名单、踢下线递增版本号。登录与登出路由在 `api/app/api/auth.py`，管理端页面在 `web/pages/admin/`。
+
 > 「登录状态与踢下线·0 基础」系列第 2 章。上一章说到：JWT 是防伪签名卡片，但卡片在有效期内无法作废。这一章讲本站怎么用 Redis 给 JWT 装上"作废开关"。
 
 ## 1. 先搞懂 JWT 卡片上写了什么

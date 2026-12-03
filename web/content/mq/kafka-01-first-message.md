@@ -9,6 +9,8 @@ date: 2026-12-01
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
 
+> **本站对照**：本文用本地 `examples/mq/docker-compose.yml` 的 KRaft 单机 Kafka + kafka-python，出自独立教学项目 `fullstack-cluster-tutorial`，本站并未原样复刻这套本地 broker。本站 Kafka 演示接入的是腾讯云 CKafka，走同地域同 VPC 内网接入点（而非教程里的本地 broker），代码在 `api/app/` 的 mq 相关模块，数据在演示表 `mq_demo_events`。后台 `/admin/mq` 采用 `MQ_MODE=auto`：配了凭据试云端、失败降级内存模拟，凭据在 `deploy/.env`，属于演示流水线而非生产级 MQ 业务。
+
 > 本系列共 4 章：① 概念与环境 → ② 生产者深入 → ③ 消费者与 Rebalance → ④ 顺序/Exactly-Once/堆积治理。配套代码 `examples/mq/kafka_exercises.py`。世界观铺垫见[《消息队列三驾马车·0基础》](/posts/mq/mq-101-rabbitmq-kafka-rocketmq)。
 
 ## 0. 换一种世界观再学 Kafka

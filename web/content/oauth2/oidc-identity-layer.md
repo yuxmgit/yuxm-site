@@ -1,6 +1,6 @@
 ---
 title: "第 6 章：OIDC —— 在 OAuth2 之上叠加\"身份认证\""
-description: "配套实验：[Demo6 - OIDC ID Token](../demos/06-oidc-id-token) 第 4 章的 Demo4 有个隐藏问题：客户端拿到 access_t"
+description: "OAuth2 只管授权，不管'这个 Token 是谁'，OIDC 就是在它之上补出的身份认证层。本文讲清 ID Token 的标准化字段、nonce 防重放、Discovery 自动发现端点，并结合本地验签实验说明客户端如何零配置确认用户身份。"
 category: oauth2
 series: sso-oauth-series
 seriesOrder: 6
@@ -8,6 +8,8 @@ tags: ["OAuth2", "SSO"]
 date: 2026-09-06
 sourceRepo: https://github.com/yuxiangming/sso-oauth-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 sso-oauth-tutorial，本站并未复刻其 OIDC 授权服务器。本站接 GitHub/Gitee OAuth 做第三方登录（回调 `https://yuxm.site/server/auth/{provider}/callback`），用对方返回的用户信息建立本站登录态，而非标准 OIDC ID Token。本站自身的会话凭证是 JWT 双 token（`api/app/core/security.py`），前端是 Nuxt3 而非 Vite 纯 SPA。
 
 > 配套实验：Demo6 - OIDC ID Token
 

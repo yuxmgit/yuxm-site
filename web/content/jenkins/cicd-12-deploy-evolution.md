@@ -1,6 +1,6 @@
 ---
 title: "第 12 章 部署方式演进"
-description: "难度：★★★　预计耗时：90 分钟 本章目标：理解部署方式的五个阶段，知道每一级为什么必须升级；能独立完成\"发布新版本\"和\"30 秒回滚\"两个动作。 \"部署\"两个字，在不同团队手里"
+description: "从手动 scp 覆盖文件讲到版本目录加软链切换，拆解部署演进的五个阶段，说明每一级为什么必须升级，并给出版本化发布与秒级回滚的落地脚本。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 12
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-13
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻其 releases + current 软链方案。本站的发布与回滚由 `deploy/jenkins/Jenkinsfile` 六阶段流水线完成，镜像用 `yuxm-web:<BUILD_NUMBER>` + `latest` 双标签，回滚走 `deploy/scripts/rollback.sh` 重打 latest 标签；生产编排见 `deploy/docker-compose.yml`。
 
 > 难度：★★★　预计耗时：90 分钟
 > 本章目标：理解部署方式的五个阶段，知道每一级为什么必须升级；能独立完成"发布新版本"和"30 秒回滚"两个动作。

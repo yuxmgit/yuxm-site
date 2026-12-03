@@ -1,6 +1,6 @@
 ---
 title: "第 02 章 Git 工作流"
-description: "难度：★☆☆　预计耗时：60 分钟 本章目标：搭起一套\"流水线能依赖\"的 Git 规范——分支模型、保护分支、提交信息、版本 Tag。做完之后，你的仓库能回答一个关键问题：**这次"
+description: "讲解能被流水线依赖的 Git 规范：分支模型与保护分支、Conventional Commits 提交信息、语义化版本与 Tag 规矩，以及 hotfix 紧急修复流程。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 2
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-03
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻。本站源码托管在 GitHub（https://github.com/yuxmgit/yuxm-site），实际采用单 `main` 分支的轻量流程，Jenkins 用 Credentials 里的 `repo-credentials`（GitHub 用户名 + PAT）检出代码并跑 `deploy/jenkins/Jenkinsfile`；教程的保护分支与 Tag 触发发布本站未采用，镜像版本由 Jenkins 构建号决定。
 
 > 难度：★☆☆　预计耗时：60 分钟
 > 本章目标：搭起一套"流水线能依赖"的 Git 规范——分支模型、保护分支、提交信息、版本 Tag。做完之后，你的仓库能回答一个关键问题：**这次提交到底该不该上生产？**

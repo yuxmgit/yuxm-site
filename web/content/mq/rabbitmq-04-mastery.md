@@ -9,6 +9,8 @@ date: 2026-12-01
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
 
+> **本站对照**：本文的延迟队列、仲裁队列与生产清单出自独立教学项目 `fullstack-cluster-tutorial`，基于本地 `examples/mq/` 的 RabbitMQ，本站并未原样复刻这套自建环境。本站的 RabbitMQ 演示接入腾讯云 TDMQ RabbitMQ Serverless，同地域同 VPC 内网走 AMQP，只用账号密码、无需 AK/SK，代码在 `api/app/` 的 mq 相关模块，数据在演示表 `mq_demo_events`。后台 `/admin/mq` 采用 `MQ_MODE=auto`：配了凭据试云端、失败降级内存模拟，凭据在 `deploy/.env`，属于演示流水线而非生产级 MQ 业务。
+
 > 上一章：[可靠性三板斧](](/posts/mq/rabbitmq-03-reliability)。本章是毕业站：把 RabbitMQ 用到「生产可用」水准。配套命令：`delay-produce` / `delay-consume`。
 
 ## 1. 延迟队列：订单超时关闭的标准实现

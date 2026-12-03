@@ -1,6 +1,6 @@
 ---
 title: "第 16 章 流水线工程化与提速"
-description: "难度：★★★　预计耗时：80 分钟 本章目标：把第 15 章那条约 3 分钟的流水线继续压短——并行、缓存、复用、按路径触发，最终目标：**任何一次提交，从 push 到上线 ≤ "
+description: "从并行、缓存、共享库复用和按路径触发四个方向，把流水线从五分半逐步压到三分钟以内，并给出每项的收益、边界与优化后 Jenkinsfile 的完整写法。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 16
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-17
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻其并行测试与 changeset 提速方案。本站 `deploy/jenkins/Jenkinsfile` 是六阶段流水线，靠 `disableConcurrentBuilds` 防止并发构建、用双标签镜像复用层缓存，是单机小项目下的精简做法。
 
 > 难度：★★★　预计耗时：80 分钟
 > 本章目标：把第 15 章那条约 3 分钟的流水线继续压短——并行、缓存、复用、按路径触发，最终目标：**任何一次提交，从 push 到上线 ≤ 3 分钟**，且在大项目里也有明确的优化路径。

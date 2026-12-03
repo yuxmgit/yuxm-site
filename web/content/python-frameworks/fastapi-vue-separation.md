@@ -1,6 +1,6 @@
 ---
 title: "01 · 前后端分离与跨域：为什么本地好好的，一部署就报错"
-description: "对应代码：`frontend/src/api/index.js`、`frontend/vite.config.js`、`backend/app/main.py`、`deploy/n"
+description: "讲清前后端分离的本质与跨域拦截原理，对比 CORS 放行、开发代理、Nginx 反向代理三种方案，并拆解 Cookie 关键属性与生产同域落地要点。"
 category: python-frameworks
 series: fullstack-cluster-in-action
 seriesOrder: 1
@@ -8,6 +8,8 @@ tags: ["Python", "FastAPI"]
 date: 2026-08-01
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 fullstack-cluster-tutorial，本站并未原样复刻其 Vue CLI/Vite SPA 方案。本站前端是 Nuxt3（`web/`）、后端是 FastAPI（`api/`），并非文中的 `frontend/` + `backend/` 组合；生产由 Nginx（`deploy/nginx/nginx.conf`）把 `/api` 反代到后端做成同域，CORS 白名单用 `FRONTEND_ORIGIN` 配置，前端 API 基址 `NUXT_PUBLIC_API_BASE` 由 `SITE_URL` 注入（配置见 `api/app/core/config.py`）。另外本站不用 Session，登录态是 JWT 双 token + Redis 黑名单。
 
 > 对应代码：`frontend/src/api/index.js`、`frontend/vite.config.js`、`backend/app/main.py`、`deploy/nginx-lb.conf`
 

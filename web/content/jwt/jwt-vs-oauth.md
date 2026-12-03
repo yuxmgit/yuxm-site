@@ -1,6 +1,6 @@
 ---
 title: "第 10 章（进阶专题）：JWT 和 OAuth 到底有什么区别？"
-description: "这是面试和日常讨论中**最容易混淆**的一对概念。本章把它们彻底掰开讲清楚。 前置知识：第 3 章（JWT）、第 4 章（OAuth2）。 **JWT 和 OAuth 根本不是同一"
+description: "JWT 和 OAuth 常被放在一起比较，却根本不是同一层面的东西：JWT 是令牌的格式，OAuth 是签发授权的流程。本文从车票与售票制度的类比出发，逐维度拆开两者的职责，讲清它们如何配合、何时单独使用，以及面试该怎么答。"
 category: jwt
 series: sso-oauth-series
 seriesOrder: 10
@@ -8,6 +8,8 @@ tags: ["JWT", "认证"]
 date: 2026-09-10
 sourceRepo: https://github.com/yuxiangming/sso-oauth-tutorial
 ---
+
+> **本站对照**：本站正是"OAuth 流程 + JWT 凭证"的组合实践：第三方登录走 GitHub/Gitee OAuth 客户端（回调 `https://yuxm.site/server/auth/{provider}/callback`），本站自签的 access/refresh 则是 HS256 JWT，代码在 `api/app/core/security.py`。本文 demo 出自独立教学项目 sso-oauth-tutorial，本站并未复刻其手写授权服务器。
 
 > 这是面试和日常讨论中**最容易混淆**的一对概念。本章把它们彻底掰开讲清楚。
 > 前置知识：第 3 章（JWT）、第 4 章（OAuth2）。

@@ -1,6 +1,6 @@
 ---
 title: "第 4 章：从零手写 OAuth2 授权码流程（核心实战）"
-description: "配套实验：[Demo4 - 手写 OAuth2](../demos/04-oauth2-authorization-code) 本章是全教程的\"毕业设计\"：授权服务器、资源服务器、"
+description: "从零手写 OAuth2 授权码流程，把客户端、授权服务器、资源服务器三个角色实现一遍；跟着 code 与 token 的流动日志掌握授权五步，以及 redirect_uri 精确匹配、code 一次性、state 防 CSRF 等要点。"
 category: oauth2
 series: sso-oauth-series
 seriesOrder: 4
@@ -8,6 +8,8 @@ tags: ["OAuth2", "SSO"]
 date: 2026-09-04
 sourceRepo: https://github.com/yuxiangming/sso-oauth-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 sso-oauth-tutorial，本站并未原样复刻。本站不写授权服务器，而是 GitHub/Gitee OAuth 客户端（回调 `https://yuxm.site/server/auth/{provider}/callback`），凭据走环境变量（`api/app/core/config.py`）。发起授权时用 `new_oauth_state()`（`api/app/core/security.py`）生成随机 state 存 Redis 防 CSRF；换回用户信息后，本站自签 JWT 双 token 作为登录态。
 
 > 配套实验：Demo4 - 手写 OAuth2
 > 本章是全教程的"毕业设计"：授权服务器、资源服务器、客户端三个角色全部亲手实现。

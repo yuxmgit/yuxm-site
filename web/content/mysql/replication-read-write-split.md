@@ -1,6 +1,6 @@
 ---
 title: "04 · MySQL 主从与读写分离：写总账本，读复印件"
-description: "对应代码：`backend/app/database.py`、`deploy/mysql/`、`deploy/docker-compose.yml` 后端副本好扩，是因为它们无状态"
+description: "从 binlog 与 GTID 讲透 MySQL 主从复制原理，手把手实现读写分离双 Engine、从库故障降级，以及“写完立刻读不到”的应对与生产落地建议。"
 category: mysql
 series: fullstack-cluster-in-action
 seriesOrder: 4
@@ -8,6 +8,8 @@ tags: ["MySQL", "主从复制"]
 date: 2026-08-04
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 fullstack-cluster-tutorial，本站并未原样复刻其双 Engine 读写分离方案。本站生产是单节点 MySQL 8（见 `deploy/docker-compose.yml`），后端通过环境变量 `MYSQL_HOST` 连库（配置在 `api/app/core/config.py`）；文中的 MySQL 主从（3307/3308）仅存在于 `deploy/docker-compose.demo.yml` 演示线，与生产隔离。教程里的 `backend/` 对应本站的 `api/`。
 
 > 对应代码：`backend/app/database.py`、`deploy/mysql/`、`deploy/docker-compose.yml`
 

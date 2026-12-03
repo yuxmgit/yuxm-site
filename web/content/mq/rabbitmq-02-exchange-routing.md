@@ -9,6 +9,8 @@ date: 2026-12-01
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
 
+> **本站对照**：本文的 Direct/Fanout/Topic 交换机与 RPC 实验出自独立教学项目 `fullstack-cluster-tutorial`，跑在本地 `examples/mq/` 的 RabbitMQ 上，本站并未原样复刻。本站的 RabbitMQ 演示接入腾讯云 TDMQ RabbitMQ Serverless，同地域同 VPC 内网走 AMQP，只用账号密码、无需 AK/SK，代码在 `api/app/` 的 mq 相关模块，数据在演示表 `mq_demo_events`。后台 `/admin/mq` 采用 `MQ_MODE=auto`：配了凭据试云端、失败降级内存模拟，凭据在 `deploy/.env`，属于演示流水线而非生产级 MQ 业务。
+
 > 上一章：[环境搭建与第一个队列](](/posts/mq/rabbitmq-01-first-queue)。本章学会「让邮局替你分拣」——这是 RabbitMQ 区别于 Kafka/RocketMQ 的核心能力。配套命令都在 `examples/mq/rabbitmq_exercises.py`。
 
 ## 1. 为什么生产者不直接往队列里发

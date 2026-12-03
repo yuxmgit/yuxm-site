@@ -1,6 +1,6 @@
 ---
 title: "第 1 章：Redis 的数据会丢吗？——持久化、主从、哨兵到 Cluster 的可靠性阶梯"
-description: "0 基础向：Redis 数据在内存里，断电就没了吗？RDB 快照、AOF 日志、主从复制、哨兵自动换主、Cluster 分片，一阶梯一阶梯讲清可靠性从哪来。"
+description: "面向 0 基础，从“断电就没了吗”的疑问出发，用 RDB 快照、AOF 日志、主从复制、哨兵换主到 Cluster 分片四个阶梯，讲清 Redis 的可靠性是怎么一层层叠出来的。"
 category: redis-cluster
 series: redis-reliability-lab
 seriesOrder: 1
@@ -8,6 +8,8 @@ tags: ["Redis", "持久化", "RDB", "AOF", "哨兵", "Cluster", "0基础"]
 date: 2026-11-24
 sourceRepo: https://github.com/yuxiangming/yuxm-site
 ---
+
+> **本站对照**：本文即本站真实实现的记录，第 5 节讲的正是本站 Redis 的实际用途——JWT 黑名单、版本号与限流计数，代码在 `api/app/core/security.py`。本站生产是单节点 Redis 7（开 AOF + 密码），而文中作为可靠性阶梯顶端的 3 主 3 从 Cluster（7001-7006）只跑在 `deploy/docker-compose.demo.yml` 演示线；本站不用 Session，登录态由 JWT 双 token + Redis 黑名单维护。
 
 > 「Redis 可靠性与集群实录」系列第 1 章。先抛一个扎心的问题：Redis 的数据放内存里，服务器断电不就没了吗？——对，不加任何措施就是这样。可靠性不是开关，是**一层一层叠出来的**。
 

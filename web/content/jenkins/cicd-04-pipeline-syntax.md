@@ -1,6 +1,6 @@
 ---
 title: "第 04 章 Pipeline 语法"
-description: "难度：★★☆　预计耗时：90 分钟（含动手） 本章目标：能独立写出 100 行的 Declarative Pipeline，结构清晰、有超时、有重试、失败会通知、不会把 Jenki"
+description: "系统拆解 Declarative Pipeline 的 agent、options、when、post、parallel、input 等关键字，教你写出结构清晰、有超时有重试、失败能收尾的 Jenkinsfile。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 4
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-05
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻。本站真实的声明式流水线在 `deploy/jenkins/Jenkinsfile`：检出代码 → 后端 compileall 语法检查 → 构建双标签镜像 → 部署 → 健康检查 → 记录回滚点，并开启 `disableConcurrentBuilds` 防止并发部署互相覆盖；教程里的 `input` 人工审批本站未使用。
 
 > 难度：★★☆　预计耗时：90 分钟（含动手）
 > 本章目标：能独立写出 100 行的 Declarative Pipeline，结构清晰、有超时、有重试、失败会通知、不会把 Jenkins 卡死。

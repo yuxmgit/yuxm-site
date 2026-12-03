@@ -1,6 +1,6 @@
 ---
 title: "第 8 章：总结与面试 —— 从知识到工程决策"
-description: "全教程收官章：把 7 章内容收敛成\"选型决策表\"和\"面试答题框架\"。 ``` HTTP 无状态 ──► Cookie+Session 记住你 ──► 多系统重复登录的痛 ──► 认"
+description: "这是 SSO 与 OAuth 系列教程的收官章，把前面七章收敛成一张选型决策表和一套面试答题框架。围绕认证与授权两条主线，梳理 Session、JWT、OAuth2、OIDC、CAS、SAML 的适用场景，以及 state、PKCE、重定向白名单等高频考点。"
 category: jwt
 series: sso-oauth-series
 seriesOrder: 8
@@ -8,6 +8,8 @@ tags: ["JWT", "认证"]
 date: 2026-09-08
 sourceRepo: https://github.com/yuxiangming/sso-oauth-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 sso-oauth-tutorial，本站并未复刻其手写授权服务器与攻防靶场。本站落地的是其中一条主线：JWT 双 token + Redis 黑名单/版本号（`api/app/core/security.py`），第三方登录走 GitHub/Gitee OAuth 客户端（回调 `https://yuxm.site/server/auth/{provider}/callback`），并用 `new_oauth_state()` 防 CSRF。前端是 Nuxt3（`web/pages/admin/` 为管理端），非 Vite SPA。
 
 > 全教程收官章：把 7 章内容收敛成"选型决策表"和"面试答题框架"。
 

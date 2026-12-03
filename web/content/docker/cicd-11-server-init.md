@@ -1,6 +1,6 @@
 ---
 title: "第 11 章 服务器初始化"
-description: "难度：★★☆　预计耗时：60 分钟 本章目标：把一台刚买的云服务器，变成一台合格的生产机——装好 Docker/Nginx、配好防火墙、定好目录规范、有基本的入侵防护。**每一步都"
+description: "本章讲云服务器初始化：从系统探测、安装 Docker/Nginx、配置安全组与 ufw 双层防火墙、SSH 加固、目录规范到日志轮转与 fail2ban，把一台裸机变成可验证、可回滚、文档化的生产机。"
 category: docker
 series: cicd-pipeline-series
 seriesOrder: 11
@@ -8,6 +8,8 @@ tags: ["Docker", "部署"]
 date: 2026-10-12
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 `cicd-tutorial`，本站并未原样复刻它的 `/opt/apps/cicd-demo` 目录规范。本站初始化后的真实布局是 `/opt/yuxm-site`，生产编排在 `deploy/docker-compose.yml`，Nginx 配置在 `deploy/nginx/nginx.conf`，Jenkins 挂载 `/opt/yuxm-site/deploy:/host-deploy` 并直连 `/var/run/docker.sock`；同样坚持 SSH 加固、安全组只放行必要端口、数据库与 Redis 用 `expose` 不暴露公网，密钥集中在 `/opt/yuxm-site/deploy/.env`。
 
 > 难度：★★☆　预计耗时：60 分钟
 > 本章目标：把一台刚买的云服务器，变成一台合格的生产机——装好 Docker/Nginx、配好防火墙、定好目录规范、有基本的入侵防护。**每一步都能验证，每一步都可回滚。**

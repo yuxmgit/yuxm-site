@@ -1,6 +1,6 @@
 ---
 title: "第 1 章：SSO 的起源与演进"
-description: "本章目标：理解\"单点登录（SSO）\"到底解决什么问题，它为什么会出现， 以及在没有 SSO 的年代人们是怎么\"将就\"的。 配套实验：[Demo1 - 单系统登录](../demos"
+description: "本文从 Bob 每天要登录四个系统的故事讲起，解释 HTTP 无状态下 Session 与 Cookie 如何记住登录，多系统时代为何重复登录、重复维护账号，以及密码同步和 Cookie 共享为何走不通，最终引出把认证集中到认证中心的 SSO 核心思想。"
 category: oauth2
 series: sso-oauth-series
 seriesOrder: 1
@@ -8,6 +8,8 @@ tags: ["OAuth2", "SSO"]
 date: 2026-09-01
 sourceRepo: https://github.com/yuxiangming/sso-oauth-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 sso-oauth-tutorial，本站并未复刻其教学 Demo。本站的跨系统登录体验来自 GitHub/Gitee 第三方登录（回调 `https://yuxm.site/server/auth/{provider}/callback`），而非自建统一认证中心或 CAS。本站登录态是自签 JWT 双 token + Redis 黑名单/版本号（`api/app/core/security.py`），不用 Session。
 
 > 本章目标：理解"单点登录（SSO）"到底解决什么问题，它为什么会出现，
 > 以及在没有 SSO 的年代人们是怎么"将就"的。

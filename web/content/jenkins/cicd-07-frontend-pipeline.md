@@ -1,6 +1,6 @@
 ---
 title: "第 07 章 前端流水线实战"
-description: "难度：★★☆　预计耗时：75 分钟 本章目标：写出一条\"快、稳、会拦人\"的前端流水线：依赖装得可复现、缓存真的命中、产物体积有门禁、发版产物带版本号。 前端流水线看起来最简单：`n"
+description: "讲清如何写出快而稳的前端流水线：npm ci 保证依赖可复现、缓存真正命中、产物体积门禁与版本号归档，并锁定 Node 版本避免环境漂移。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 7
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-08
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻：教程以 Vite 纯 SPA 为例，本站前端是 Nuxt3 + @nuxt/content v3，源码在 `web/`，文章本身就是 `web/content/**/*.md`。本站同样用 Nginx 做 gzip 与 `/api` 反代（配置见 `deploy/nginx/nginx.conf`），CI 由 `deploy/jenkins/Jenkinsfile` 构建 `yuxm-web:<BUILD_NUMBER>` 与 `:latest` 双标签镜像；教程的 Vite 体积门禁脚本本站未使用。
 
 > 难度：★★☆　预计耗时：75 分钟
 > 本章目标：写出一条"快、稳、会拦人"的前端流水线：依赖装得可复现、缓存真的命中、产物体积有门禁、发版产物带版本号。

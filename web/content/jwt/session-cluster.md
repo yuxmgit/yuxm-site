@@ -1,6 +1,6 @@
 ---
 title: "02 · Session 集中式管理：为什么一上集群，登录就开始「随机失效」"
-description: "对应代码：`backend/app/session_store.py`、`backend/app/deps.py`、`backend/app/routers/auth.py` 这是"
+description: "集群部署后 Session 若放在单机内存，登录状态会随机失效。本文从 HTTP 无状态讲起，复现多副本下的掉登录现象，对比 Session 复制、粘性会话和 Redis 集中存储三条修复路线，并给出集中式方案的代码与工程细节。"
 category: jwt
 series: fullstack-cluster-in-action
 seriesOrder: 2
@@ -8,6 +8,8 @@ tags: ["JWT", "认证"]
 date: 2026-08-02
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 fullstack-cluster-tutorial，本站并未复刻其 Session 集中式方案。本站不用 Session，认证改用 JWT 双 token + Redis jti 黑名单/版本号踢下线，代码在 `api/app/core/security.py`；生产是单机单节点（`deploy/docker-compose.yml`），不做水平扩容，Redis Cluster 与 MySQL 主从仅在演示线 `deploy/docker-compose.demo.yml`。前端为 Nuxt3 而非 Vite SPA。
 
 > 对应代码：`backend/app/session_store.py`、`backend/app/deps.py`、`backend/app/routers/auth.py`
 

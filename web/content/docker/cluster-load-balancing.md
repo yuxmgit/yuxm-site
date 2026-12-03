@@ -1,6 +1,6 @@
 ---
 title: "03 · 集群与负载均衡：领班是怎么派单的"
-description: "对应代码：`deploy/docker-compose.yml`、`deploy/nginx-lb.conf`、`backend/app/routers/system.py` 单台"
+description: "本章讲集群与负载均衡：为什么水平扩容要求后端无状态、如何把 Session 等本地状态外移到 Redis，以及 Nginx upstream 的轮询分发、被动健康检查、X-Forwarded 请求头透传和扩缩容时新增的共性难题。"
 category: docker
 series: fullstack-cluster-in-action
 seriesOrder: 3
@@ -8,6 +8,8 @@ tags: ["Docker", "部署"]
 date: 2026-08-03
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 `fullstack-cluster-tutorial`，本站并未原样复刻它的多副本 + 集中式 Session 集群。本站认证不用 Session，而是 JWT 双 token 加 Redis 的 `auth:bl:{jti}` 黑名单与 `auth:ver:{user_id}` 版本号踢下线，代码在 `api/app/core/security.py`；生产是单机单节点，不做水平扩容，`/api` 由 `deploy/nginx/nginx.conf` 反代到唯一的 api 容器。教程里的多主多从/集群仅在 `deploy/docker-compose.demo.yml` 演示线出现。
 
 > 对应代码：`deploy/docker-compose.yml`、`deploy/nginx-lb.conf`、`backend/app/routers/system.py`
 

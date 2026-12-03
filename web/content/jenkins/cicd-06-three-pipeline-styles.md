@@ -1,6 +1,6 @@
 ---
 title: "第 06 章 一条流水线的三种写法"
-description: "难度：★★☆　预计耗时：60 分钟 本章目标：把同一个需求（前端 lint/test/build + 后端 test + main 分支部署）分别用 Jenkins、GitHub "
+description: "把同一个需求分别用 Jenkins、GitHub Actions 与 GitLab CI 写出来，逐段对照语法映射并给出一张可直接用于团队选型的决策表。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 6
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-07
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻。本站实际只用了 Jenkins 一种方案，流水线定义在 `deploy/jenkins/Jenkinsfile`：检出代码 → 后端语法检查 → 构建双标签镜像 → 部署 → 健康检查 → 记录回滚点；构建与部署都在同一台腾讯云 CVM 上完成，教程对照的 GitHub Actions 与 GitLab CI 本站并未部署。
 
 > 难度：★★☆　预计耗时：60 分钟
 > 本章目标：把同一个需求（前端 lint/test/build + 后端 test + main 分支部署）分别用 Jenkins、GitHub Actions、GitLab CI 写出来，看懂它们的映射关系，并带走一张能直接开会用的选型决策表。

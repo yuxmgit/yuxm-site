@@ -9,6 +9,8 @@ date: 2026-11-30
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
 
+> **本站对照**：本文的三款 MQ demo 出自独立教学项目 `fullstack-cluster-tutorial`，用 `examples/mq/` 下的 Docker 环境各跑一遍，本站并未原样复刻这套本地实验环境。本站的对应实现是三款腾讯云托管 MQ（TDMQ RabbitMQ Serverless / CKafka / TDMQ RocketMQ 5.x）的演示接入，均走同地域同 VPC 内网，代码在 `api/app/` 的 mq 相关模块，数据在演示表 `mq_demo_events`。后台入口 `/admin/mq` 采用 `MQ_MODE=auto`：配了凭据试云端、失败降级内存模拟，凭据在 `deploy/.env`。这是演示流水线，本站并未跑生产级 MQ 业务。
+
 > 本章是零基础大章，配套代码在仓库 `examples/mq/` 目录：`docker-compose.yml` 一键拉起三套环境，三个 Python 脚本把同一套订单场景在三款 MQ 上各跑一遍。全章分 3 块（RabbitMQ / Kafka / RocketMQ）+ 横向对比 + 动手实验室。
 >
 > :::callout{type="tip" title="想深入单款 MQ？"}

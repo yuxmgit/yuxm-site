@@ -1,6 +1,6 @@
 ---
 title: "第 13 章 Nginx 与 HTTPS"
-description: "难度：★★★　预计耗时：90 分钟 本章目标：让站点通过 `https://` 正常访问（没有域名也能做到），并搞清楚 Nginx 的 `location` 匹配、反代请求头、缓存"
+description: "本章讲 Nginx 与 HTTPS 上线：从自签证书讲到真证书，拆解 location 匹配优先级、四个反向代理请求头、静态资源与入口页的缓存策略、SPA 回退，帮你避开混合内容、刷新 404 与 502 等常见事故。"
 category: docker
 series: cicd-pipeline-series
 seriesOrder: 13
@@ -8,6 +8,8 @@ tags: ["Docker", "部署"]
 date: 2026-10-14
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 `cicd-tutorial`，本站并未原样复刻其「Nginx 跑在前端容器内、自签证书」的方案。本站生产用独立的 nginx 容器，配置在 `deploy/nginx/nginx.conf` 与 `deploy/nginx/proxy_common.conf`，证书是腾讯云免费 DV 证书、放在 `deploy/nginx/certs/`（git 忽略），80 端口 301 跳 HTTPS；反代规则同样是 `/api` 到 api 服务、`/` 到 web 服务，但本站域名是 `yuxm.site`，前端是 Nuxt3 而非纯 SPA 构建。
 
 > 难度：★★★　预计耗时：90 分钟
 > 本章目标：让站点通过 `https://` 正常访问（没有域名也能做到），并搞清楚 Nginx 的 `location` 匹配、反代请求头、缓存策略这三个最容易出事故的地方。

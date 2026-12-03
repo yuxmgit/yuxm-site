@@ -1,6 +1,6 @@
 ---
 title: "第 7 章：安全攻防 —— 攻击者怎么打 OAuth，我们怎么防"
-description: "配套实验：[Demo7 - 攻防实战](../demos/07-security-attacks-defense) 本章是一个\"靶场\"：**漏洞版客户端（3000）**、**安全版"
+description: "本文是一个 OAuth 攻防靶场：通过漏洞版与安全版客户端对照，复现登录 CSRF、授权码截获、重定向劫持、code 重放等经典攻击，讲清 state、PKCE、redirect_uri 白名单、短时效 Token 这些防线各自防住什么。"
 category: oauth2
 series: sso-oauth-series
 seriesOrder: 7
@@ -8,6 +8,8 @@ tags: ["OAuth2", "SSO"]
 date: 2026-09-07
 sourceRepo: https://github.com/yuxiangming/sso-oauth-tutorial
 ---
+
+> **本站对照**：本文靶场出自独立教学项目 sso-oauth-tutorial，本站并未原样复刻攻击 Demo。本站接入 GitHub/Gitee OAuth 时用 `new_oauth_state()`（`api/app/core/security.py`）生成随机 state 存 Redis 防登录 CSRF，并用回调地址白名单防重定向劫持（回调 `https://yuxm.site/server/auth/{provider}/callback`）。本站前端是 Nuxt3（`web/`），非 Vite 纯 SPA。
 
 > 配套实验：Demo7 - 攻防实战
 > 本章是一个"靶场"：**漏洞版客户端（3000）**、**安全版客户端（3001）**、**攻击者页面（3002）**。

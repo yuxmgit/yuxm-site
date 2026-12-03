@@ -1,6 +1,6 @@
 ---
 title: "第 09 章 质量与安全门禁"
-description: "难度：★★☆　预计耗时：70 分钟 本章目标：建立一套\"拦得住、跑得快、不误伤\"的门禁体系——提交前拦低级错误，CI 里拦质量倒退，镜像里拦高危漏洞，部署前拦明文密钥。 先说三个\""
+description: "讲清四层质量与安全门禁的搭建：提交钩子、CI 覆盖率与依赖扫描、镜像漏洞扫描和明文密钥拦截，并给出阈值基线与有记录的例外流程。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 9
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-10
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻。本站门禁相对精简：流水线在 `deploy/jenkins/Jenkinsfile` 里对后端做 `compileall` 语法检查，部署后在容器内 wget 做健康检查并记录回滚点；密钥靠 `.gitignore` 与服务器 `/opt/yuxm-site/deploy/.env`（chmod 600）隔离，Jenkins 8080 仅在安全组放行自己的 IP。教程中 SonarQube 这类需要独立数据库与 4G 内存的重组件本站未引入。
 
 > 难度：★★☆　预计耗时：70 分钟
 > 本章目标：建立一套"拦得住、跑得快、不误伤"的门禁体系——提交前拦低级错误，CI 里拦质量倒退，镜像里拦高危漏洞，部署前拦明文密钥。

@@ -1,6 +1,6 @@
 ---
 title: "第 18 章 发布治理与可观测"
-description: "难度：★★☆　预计耗时：60 分钟 本章目标：回答三个问题——**做得好不好**（DORA 指标量化）、**谁批准的发布**（审批与审计）、**坏了谁先知道**（告警与最小监控）。"
+description: "用 DORA 四项指标量化发布质量，用审批与台账回答谁批准了发布，用群机器人告警和 cron 脚本补齐最小监控，全程不引入新常驻服务，适合资源受限的单机。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 18
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-19
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻其 DORA 台账与脚本监控栈。本站没有 Prometheus/Grafana 完整可观测栈，发布可追溯性来自 `deploy/jenkins/Jenkinsfile` 记录的回滚点和 `deploy/scripts/rollback.sh` 读取的 `.deployed_build`/`.rollback_build`；站点入口见 `deploy/nginx/nginx.conf`。
 
 > 难度：★★☆　预计耗时：60 分钟
 > 本章目标：回答三个问题——**做得好不好**（DORA 指标量化）、**谁批准的发布**（审批与审计）、**坏了谁先知道**（告警与最小监控）。全部在现有单机流水线上实现，不引入新平台。

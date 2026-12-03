@@ -1,11 +1,13 @@
 ---
 title: "附录 E Jenkins 凭据详解"
-description: "用途：把实操环境里 4 条凭据逐一讲透——**它是什么、为什么必须存在、底层原理、怎么创建、流水线里怎么用、坏了怎么排错**。 配合附录 D（端到端 Runbook）使用：D 告诉"
+description: "逐条讲透实操环境里的四类 Jenkins 凭据，涵盖它是什么、为何必要、底层原理、创建方式、流水线用法与排错，并对比 SSH 私钥、用户名密码和 Secret text 三种凭据类型。"
 category: jenkins
 tags: ["Jenkins", "CI/CD"]
 date: 2026-10-25
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文凭据出自独立教学项目 cicd-tutorial，本站并未原样配置这四条凭据。本站 Jenkins 凭据是 `repo-credentials`（GitHub 用户名 + PAT），挂载了 `/var/run/docker.sock` 和 `/opt/yuxm-site/deploy:/host-deploy`，8080 端口仅放行自己 IP。
 
 > 用途：把实操环境里 4 条凭据逐一讲透——**它是什么、为什么必须存在、底层原理、怎么创建、流水线里怎么用、坏了怎么排错**。
 > 配合附录 D（端到端 Runbook）使用：D 告诉你"填什么"，E 告诉你"为什么这么填"。

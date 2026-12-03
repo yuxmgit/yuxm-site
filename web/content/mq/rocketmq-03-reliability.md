@@ -9,6 +9,8 @@ date: 2026-12-01
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
 
+> **本站对照**：本文的同步发送、刷盘复制、重试与死信队列实验出自独立教学项目 `fullstack-cluster-tutorial`，跑在本地 `examples/mq/` 的 RocketMQ 上，本站并未原样复刻。本站 RocketMQ 演示接入的是腾讯云 TDMQ RocketMQ 5.x，走 gRPC Proxy 的 8080 端口，同地域同 VPC 内网，代码在 `api/app/` 的 mq 相关模块，数据在演示表 `mq_demo_events`。后台 `/admin/mq` 采用 `MQ_MODE=auto`：配了凭据试云端、失败降级内存模拟，凭据在 `deploy/.env`，属于演示流水线而非生产级 MQ 业务。
+
 > 上一章：[消息类型实战](](/posts/mq/rocketmq-02-message-types)。和 RabbitMQ 章一样回答「消息丢了怎么办」——RocketMQ 把很多可靠性做成**自动机制**，本章逐个打开。可跑代码：`examples/mq/rocketmq_exercises.py`（retry/consume 子命令）。
 
 ## 1. 三个环节的防丢配置

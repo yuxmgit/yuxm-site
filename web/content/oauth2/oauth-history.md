@@ -1,6 +1,6 @@
 ---
 title: "第 2 章：OAuth 演变史 —— 从一场事故到一个协议"
-description: "本章是理论章（无 Demo），但它是理解第 4 章\"手写 OAuth2 服务器\"的钥匙。 读完本章你将明白：OAuth 为什么长成今天这个样子——**每个看似奇怪的细节，都是为了堵"
+description: "OAuth 的诞生源于'用户不该把密码交给第三方'。本文沿着 OAuth 1.0 逐请求签名、OAuth 2.0 按场景分流四种授权模式、OAuth 2.1 把安全实践写进协议的脉络，讲清每个看似奇怪的设计背后都在堵一个真实漏洞，以及授权码模式为何是核心。"
 category: oauth2
 series: sso-oauth-series
 seriesOrder: 2
@@ -8,6 +8,8 @@ tags: ["OAuth2", "SSO"]
 date: 2026-09-02
 sourceRepo: https://github.com/yuxiangming/sso-oauth-tutorial
 ---
+
+> **本站对照**：本文是 sso-oauth-tutorial 的理论章，本站并未复刻其手写授权服务器。本站采用 OAuth 2.0 授权码模式接入 GitHub/Gitee（回调 `https://yuxm.site/server/auth/{provider}/callback`），用 `new_oauth_state()` 生成 state 存 Redis 防 CSRF（`api/app/core/security.py`）。本站自身登录态是 JWT 双 token，未使用 Implicit 或 Password 模式。
 
 > 本章是理论章（无 Demo），但它是理解第 4 章"手写 OAuth2 服务器"的钥匙。
 > 读完本章你将明白：OAuth 为什么长成今天这个样子——**每个看似奇怪的细节，都是为了堵住一个真实的安全漏洞**。

@@ -1,6 +1,6 @@
 ---
 title: "06 · 部署实战与验证：一条命令起整套集群"
-description: "对应文件：`deploy/docker-compose.simple.yml`、`deploy/docker-compose.yml`、`scripts/verify-cluste"
+description: "本章是 fullstack-cluster-tutorial 的操作手册：从单机最小版到完整集群版，用一条命令起整套环境，通过切换 SESSION_BACKEND 复现「集群掉登录」并验证 Redis 集中式 Session、负载均衡与 MySQL 主从复制。"
 category: docker
 series: fullstack-cluster-in-action
 seriesOrder: 6
@@ -8,6 +8,8 @@ tags: ["Docker", "部署"]
 date: 2026-08-06
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 `fullstack-cluster-tutorial`，本站并未原样复刻它的多副本集群实验环境。本站生产是单机单节点全栈编排（`deploy/docker-compose.yml`），认证用 JWT 双 token 加 Redis 黑名单/版本号（`api/app/core/security.py`）而非教程里的集中式 Session；教程中的 `deploy/docker-compose.simple.yml`、`deploy/docker-compose.yml` 与 `scripts/verify-cluster.ps1` 仅用于教学，本站对应的生产配置是 `deploy/docker-compose.yml`，集群演示另见 `deploy/docker-compose.demo.yml`。
 
 > 对应文件：`deploy/docker-compose.simple.yml`、`deploy/docker-compose.yml`、`scripts/verify-cluster.ps1`
 

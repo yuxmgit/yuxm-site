@@ -1,6 +1,6 @@
 ---
 title: "08 · 腾讯云自动化部署"
-description: "前面 7 章解决了「**本地能跑**」。 这一章解决「**放到公网上、别人能访问、挂了能自己恢复、密码不泄露**」。 一句话概括这章要做的事： **把「登录服务器 → 敲十几条命令"
+description: "记录把应用从本地搬到腾讯云 CVM 并对外提供服务的全过程，涵盖安全组与密钥登录、密码外置到 .env、HTTPS 证书、一键部署与健康检查回滚，以及备份监控和上线验收清单。"
 category: jenkins
 series: fullstack-cluster-in-action
 seriesOrder: 8
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-08-08
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
+
+> **本站对照**：本文即本站真实部署实现的记录，服务跑在腾讯云 CVM 单机，生产编排见 `deploy/docker-compose.yml`、站点配置为 `deploy/nginx/nginx.conf`、密钥在服务器 `/opt/yuxm-site/deploy/.env`。需提醒：文中「8 个容器 / 3 个后端」及 MySQL 主从、多副本是教学集群项目的历史方案；本站生产是 nginx / web / api / mysql / redis / jenkins 六服务单机，MySQL 与 Redis 均为单节点。
 
 > 前面 7 章解决了「**本地能跑**」。
 > 这一章解决「**放到公网上、别人能访问、挂了能自己恢复、密码不泄露**」。

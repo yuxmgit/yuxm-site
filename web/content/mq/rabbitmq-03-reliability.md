@@ -9,6 +9,8 @@ date: 2026-12-01
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
 
+> **本站对照**：本文的 Publisher Confirm、持久化、死信队列可靠性实验出自独立教学项目 `fullstack-cluster-tutorial`，跑在本地 `examples/mq/` 的 RabbitMQ 上，本站并未原样复刻。本站的 RabbitMQ 演示接入腾讯云 TDMQ RabbitMQ Serverless，同地域同 VPC 内网走 AMQP，只用账号密码、无需 AK/SK，代码在 `api/app/` 的 mq 相关模块，数据在演示表 `mq_demo_events`。后台 `/admin/mq` 采用 `MQ_MODE=auto`：配了凭据试云端、失败降级内存模拟，凭据在 `deploy/.env`，属于演示流水线而非生产级 MQ 业务。
+
 > 上一章：[交换机与路由](](/posts/mq/rabbitmq-02-exchange-routing)。本章解决灵魂问题「消息丢了怎么办」——丢失只可能发生在三个环节，本章逐个堵死。配套命令：`confirm` / `dlx-produce` / `dlx-consume`。
 
 ## 1. 消息只可能丢在三个环节

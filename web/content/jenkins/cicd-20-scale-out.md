@@ -1,6 +1,6 @@
 ---
 title: "第 20 章 从单机到集群的演进信号"
-description: "难度：★☆☆　预计耗时：40 分钟（了解为主，不实操） 本章目标：回答\"什么时候这台单机不够用了、要不要上 K8s\"。**结论先行：不要因为\"高级\"而迁移，只在出现明确信号时迁移，"
+description: "用五个演进信号判断单机何时该扩容、要不要上 K8s，对比从加大配置到 Kubernetes 加 GitOps 的五条路径的成本与收益，给出迁移检查表并提醒先解决最痛的瓶颈。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 20
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-21
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻其演进路径。本站生产就是腾讯云 CVM 单机、六服务 Docker Compose 编排（`deploy/docker-compose.yml`），未上 K8s、不做水平扩容；Redis Cluster 与 MySQL 主从只在 `deploy/docker-compose.demo.yml` 演示线中，与生产隔离。
 
 > 难度：★☆☆　预计耗时：40 分钟（了解为主，不实操）
 > 本章目标：回答"什么时候这台单机不够用了、要不要上 K8s"。**结论先行：不要因为"高级"而迁移，只在出现明确信号时迁移，并且每次只解决一个信号。**

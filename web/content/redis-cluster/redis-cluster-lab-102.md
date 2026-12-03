@@ -9,6 +9,8 @@ date: 2026-11-24
 sourceRepo: https://github.com/yuxiangming/yuxm-site
 ---
 
+> **本站对照**：本文即本站真实实现的记录——文中的 3 主 3 从 Cluster（7001-7006）与 MySQL 主从（3307/3308）都跑在本站 `deploy/docker-compose.demo.yml` 演示线，与生产隔离，并非生产架构。本站生产是单节点 Redis 7（开 AOF + 密码），承担 JWT 黑名单、验证码缓存与限频；登录态不用 Session，而是 JWT 双 token + Redis 黑名单，代码在 `api/app/core/security.py`。
+
 > 本文不是理论综述，是**一台 3.7G 内存的真实服务器**上的操作实录。所有输出原样保留（含报错）。环境：本站仓库的 `deploy/docker-compose.demo.yml`，与生产完全隔离。
 
 ## 1. 环境与一键启动

@@ -1,11 +1,13 @@
 ---
 title: "附录 C CI/CD 面试高频题（40 题带要点）"
-description: "按主题分组。题目来自真实面经常见方向，答案给出\"面试官想听到的要点\"，深讲见对应章节。 **1. CI、CD、CD 三者的区别？** 持续集成：每次提交自动构建+测试；持续交付：随"
+description: "按基础概念、Jenkins、流水线工程、镜像、质量安全、部署、配置数据和治理演进分组整理四十道 CI/CD 高频面试题，每题给出面试官想听的要点并指向对应章节。"
 category: jenkins
 tags: ["Jenkins", "CI/CD"]
 date: 2026-10-24
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文题目围绕独立教学项目 cicd-tutorial 展开，本站实践与其教学 demo 不同。本站 CI/CD 由 `deploy/jenkins/Jenkinsfile` 六阶段流水线承担，并未原样复刻教程里的多副本、K8s 与 GitOps 方案；部署形态以 `deploy/docker-compose.yml` 为准。
 
 > 按主题分组。题目来自真实面经常见方向，答案给出"面试官想听到的要点"，深讲见对应章节。
 

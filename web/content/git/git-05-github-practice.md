@@ -1,6 +1,6 @@
 ---
 title: "第 05 章 实战：创建你的 GitHub 练习仓库"
-description: "难度：★★☆　预计耗时：90 分钟 本章目标：在 GitHub 上从零创建一个专属练习仓库 git-practice，把前三章学的命令全部实打实跑一遍——建分支、两种合并、模拟发"
+description: "以 GitHub 练习仓库 git-practice 为例，从建仓库、配置 SSH 免密、设置保护分支，到走通功能开发、模拟发布、发起 PR 与 hotfix 的完整实战流程。"
 category: git
 series: git-in-action
 seriesOrder: 5
@@ -8,6 +8,8 @@ tags: ["Git", "GitHub", "实战"]
 date: 2026-11-27
 sourceRepo: https://github.com/yuxiangming/git-practice
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 git-practice，本站并未原样复刻。本站源码同样托管在 GitHub（https://github.com/yuxmgit/yuxm-site），但 Jenkins 拉码不走 SSH 免密，而是在 Credentials 里配置 `repo-credentials`（GitHub 用户名 + PAT），流水线见 `deploy/jenkins/Jenkinsfile`；文中的分支保护与 PR 演练属教学场景，本站实际采用单 `main` 分支。
 
 > 难度：★★☆　预计耗时：90 分钟
 > 本章目标：在 GitHub 上从零创建一个专属练习仓库 git-practice，把前三章学的命令全部实打实跑一遍——建分支、两种合并、模拟发布、发起 PR。这个仓库就是你的 Git 游乐场，练坏了随时推倒重来。

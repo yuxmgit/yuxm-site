@@ -9,6 +9,8 @@ date: 2026-12-01
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
 
+> **本站对照**：本文用 `examples/mq/docker-compose.yml` 起本地 RabbitMQ、pika 直连 `guest/guest`，出自独立教学项目 `fullstack-cluster-tutorial`，本站并未原样复刻这套本地环境。本站 RabbitMQ 演示接入的是腾讯云 TDMQ RabbitMQ Serverless，同地域同 VPC 内网走 AMQP，只用账号密码、无需 AK/SK，代码在 `api/app/` 的 mq 相关模块，数据在演示表 `mq_demo_events`。后台 `/admin/mq` 采用 `MQ_MODE=auto`：配了凭据试云端、失败降级内存模拟，凭据在 `deploy/.env`，属于演示流水线而非生产级 MQ 业务。
+
 > 本系列共 4 章：① 环境与第一个队列 → ② 交换机与路由 → ③ 可靠性三板斧 → ④ 延迟队列/仲裁队列/生产清单。配套代码 `examples/mq/rabbitmq_exercises.py`，一个文件覆盖全部章节的练习。
 
 ## 0. 你将学会什么

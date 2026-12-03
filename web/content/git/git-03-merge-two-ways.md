@@ -1,6 +1,6 @@
 ---
 title: "第 03 章 分支合并的两种方式：merge 与 rebase"
-description: "难度：★★☆　预计耗时：60 分钟 本章目标：一次讲透合并分支的两种方式——merge（把历史连起来）和 rebase（把历史搬个家）。搞懂它们的区别、冲突怎么解、各自适"
+description: "一次讲透合并分支的两种方式：merge 保留真实历史、rebase 把提交搬家拉平历史，并说明冲突解决、各自适用场景以及切勿 rebase 公共分支的铁律。"
 category: git
 series: git-in-action
 seriesOrder: 3
@@ -8,6 +8,8 @@ tags: ["Git", "合并", "rebase", "merge"]
 date: 2026-11-27
 sourceRepo: https://github.com/yuxiangming/git-practice
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 git-practice，本站并未原样复刻。merge 与 rebase 属于通用 Git 操作，本站源码托管在 GitHub（https://github.com/yuxmgit/yuxm-site），Jenkins 检出代码后按 `deploy/jenkins/Jenkinsfile` 构建；本站采用单 `main` 分支的轻量协作，文中"不要 rebase 公共分支"的红线同样适用。
 
 > 难度：★★☆　预计耗时：60 分钟
 > 本章目标：一次讲透合并分支的两种方式——merge（把历史连起来）和 rebase（把历史搬个家）。搞懂它们的区别、冲突怎么解、各自适合什么场景。这是 Git 面试必考题，也是团队协作最容易翻车的地方。

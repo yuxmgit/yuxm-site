@@ -1,6 +1,6 @@
 ---
 title: "第 17 章 Jenkins 生产级治理"
-description: "难度：★★★　预计耗时：70 分钟 本章目标：把 Jenkins 从\"单容器玩具\"治理成\"团队基础设施\"：凭据最小权限、Agent 隔离、备份可恢复、插件可控、安全基线。**治理的"
+description: "从访问控制、凭据最小权限、Agent 执行隔离到备份恢复与插件管控，把单容器 Jenkins 治理成可恢复、可审计的团队基础设施，并给出一份可照做的治理体检清单。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 17
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-18
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻其完整治理体系。本站 Jenkins 作为六服务之一运行在 `deploy/docker-compose.yml` 中，凭据用 Jenkins Credentials 里的 `repo-credentials`（GitHub 用户名 + PAT），挂载了 `/var/run/docker.sock` 和 `/opt/yuxm-site/deploy:/host-deploy`，8080 端口仅放行自己 IP。
 
 > 难度：★★★　预计耗时：70 分钟
 > 本章目标：把 Jenkins 从"单容器玩具"治理成"团队基础设施"：凭据最小权限、Agent 隔离、备份可恢复、插件可控、安全基线。**治理的判断标准：Jenkins 坏了/丢了，团队能在 1 小时内恢复，且期间没人能干坏事。**

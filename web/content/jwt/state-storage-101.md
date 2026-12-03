@@ -9,6 +9,8 @@ date: 2026-11-24
 sourceRepo: https://github.com/yuxiangming/yuxm-site
 ---
 
+> **本站对照**：本文讲的"状态独立存储"正是本站的选型：本站不用 Session，改用 JWT 双 token + Redis jti 黑名单/版本号，签发校验在 `api/app/core/security.py`。生产编排 `deploy/docker-compose.yml` 中 redis 是独立容器、api 无状态；Redis Cluster 等集群演示仅在 `deploy/docker-compose.demo.yml`。
+
 > 本文是「登录状态与踢下线·0 基础」系列第 1 章。读这一篇不需要任何后端经验，我们从一个生活问题讲起：**网站是怎么记住"你是你"的？**
 
 ## 1. 一个根本性的尴尬：HTTP 是个金鱼

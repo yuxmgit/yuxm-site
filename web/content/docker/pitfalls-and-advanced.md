@@ -1,6 +1,6 @@
 ---
 title: "07 · 常见坑与进阶路线：从「能跑」到「能上线」"
-description: "这一章是把教学项目搬到真实生产前的检查清单，也是你接下来几个月的学习地图。 ``` 上传到 backend-1 → 文件在 backend-1 的 /uploads 下载被派到 b"
+description: "本章是把教学项目搬上真实生产前的检查清单与进阶路线图：梳理集群环境常见的八个坑、生产必备的安全项、需要补齐的组件，以及从后端到架构的后续学习地图。"
 category: docker
 series: fullstack-cluster-in-action
 seriesOrder: 7
@@ -8,6 +8,8 @@ tags: ["Docker", "部署"]
 date: 2026-08-07
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 `fullstack-cluster-tutorial`，本站并未原样复刻它的多副本集群与集中式 Session 生产方案。本站生产是单机单节点，认证用 JWT 双 token 加 Redis 黑名单/版本号（`api/app/core/security.py`）而非 Session；文件上传用腾讯云 COS（`uploads/` 前缀，未配置回退本地磁盘）而不是本地磁盘或 MinIO；HTTPS 在 `deploy/nginx/nginx.conf` + `deploy/nginx/certs/`，CI/CD 在 `deploy/jenkins/Jenkinsfile`，回滚点在 `deploy/scripts/rollback.sh`，并未引入 K8s 与 Prometheus/Grafana 全套可观测栈。
 
 > 这一章是把教学项目搬到真实生产前的检查清单，也是你接下来几个月的学习地图。
 

@@ -12,6 +12,8 @@ date: 2026-11-18
 sourceRepo: https://github.com/yuxiangming
 ---
 
+> **本站对照**：本文即本站（yuxm.site）真实架构的自述，文章里每一项技术都能在仓库里找到对应实现：文章是 `web/content/**/*.md`，JWT 签发与黑名单/版本号踢下线在 `api/app/core/security.py`，生产编排是 `deploy/docker-compose.yml`，CI/CD 在 `deploy/jenkins/Jenkinsfile`，集群演示另见 `deploy/docker-compose.demo.yml`。下文提到的每个组件都不是虚构示例，而是本站正在跑的东西。
+
 > 这是网站的"自我介绍"：文章里讲的每一项技术，都被网站本身真实使用着。
 
 ## 整体架构

@@ -1,6 +1,6 @@
 ---
 title: "第 05 章 Jenkins 工程化能力"
-description: "难度：★★★　预计耗时：100 分钟 本章目标：让 Jenkins 从\"能跑\"变成\"能用在团队里\"——密钥不裸奔、分支自动发现、配置跟代码一起版本化、提交即触发。 前两章的 Jen"
+description: "讲清 Jenkins 工程化的四件套——凭据安全托管、Jenkinsfile 入库、多分支自动发现与 Webhook 触发，并进阶到共享库复用，让流水线从能跑变成团队可用。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 5
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-06
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻。本站凭据放在 Jenkins Credentials 里的 `repo-credentials`（GitHub 用户名 + PAT），用于检出代码；真实密钥不进 Git，服务器 `/opt/yuxm-site/deploy/.env` 被 `.gitignore` 忽略并 `chmod 600`，流水线定义在 `deploy/jenkins/Jenkinsfile`。Jenkins 8080 端口在安全组里仅放行自己的 IP，不对外暴露。
 
 > 难度：★★★　预计耗时：100 分钟
 > 本章目标：让 Jenkins 从"能跑"变成"能用在团队里"——密钥不裸奔、分支自动发现、配置跟代码一起版本化、提交即触发。

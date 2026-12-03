@@ -9,6 +9,8 @@ date: 2026-12-01
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
 
+> **本站对照**：本文的分区策略、acks、幂等生产者实验出自独立教学项目 `fullstack-cluster-tutorial`，跑在本地 `examples/mq/` 的 Kafka 上，本站并未原样复刻。本站 Kafka 演示接入的是腾讯云 CKafka，走同地域同 VPC 内网接入点，代码在 `api/app/` 的 mq 相关模块，数据在演示表 `mq_demo_events`。后台 `/admin/mq` 采用 `MQ_MODE=auto`：配了凭据试云端、失败降级内存模拟，凭据在 `deploy/.env`，属于演示流水线而非生产级 MQ 业务。
+
 > 上一章：[核心概念与环境搭建](](/posts/mq/kafka-01-first-message)。本章把「发消息」这一步做到生产水准。练习代码：`examples/mq/kafka_exercises.py`。
 
 ## 1. 一条消息的旅程

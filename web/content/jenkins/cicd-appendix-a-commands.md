@@ -1,11 +1,13 @@
 ---
 title: "附录 A 命令速查"
-description: "全书高频命令按场景归档，可直接复制。`【本地】`= Windows 开发机，`【服务器】`= yengxun-yun，`【容器】`= 容器内。 ```powershell ssh "
+description: "把全书高频命令按 SSH 传输、Docker 与 Compose、诊断、Nginx 证书、Git、部署回滚、备份恢复和 Jenkins 容器等场景归档，标注执行位置，方便随查随用。"
 category: jenkins
 tags: ["Jenkins", "CI/CD"]
 date: 2026-10-22
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文命令出自独立教学项目 cicd-tutorial，本站路径与规模并不相同。本站生产编排为 `deploy/docker-compose.yml`，回滚脚本为 `deploy/scripts/rollback.sh`，备份脚本为 `deploy/scripts/backup-mysql.sh`；文中 cicd-demo 相关路径请替换为本站实际路径。
 
 > 全书高频命令按场景归档，可直接复制。`【本地】`= Windows 开发机，`【服务器】`= yengxun-yun，`【容器】`= 容器内。
 

@@ -1,6 +1,6 @@
 ---
 title: "第 01 章 CI/CD 到底是什么"
-description: "难度：★☆☆　预计耗时：45 分钟 本章目标：能用一句人话向产品经理解释 CI/CD；能准确说出构建、制品、环境、发布、回滚五个词的区别；能判断自己团队需不需要它。 先看一个真实的"
+description: "用餐厅故事讲透 CI/CD 的核心概念——构建、制品、环境、发布、回滚，以及 CI、持续交付与持续部署的区别，并用一条最小流水线演示失败即停的门禁机制。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 1
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-02
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻。本站的 CI/CD 实现记录在 `deploy/jenkins/Jenkinsfile`：检出代码 → 后端 compileall 语法检查 → 构建带构建号与 `latest` 的双标签镜像 → 部署 → 健康检查 → 记录回滚点；回滚由 `deploy/scripts/rollback.sh` 读取 `.deployed_build`/`.rollback_build` 重新打 `latest` 标签完成。
 
 > 难度：★☆☆　预计耗时：45 分钟
 > 本章目标：能用一句人话向产品经理解释 CI/CD；能准确说出构建、制品、环境、发布、回滚五个词的区别；能判断自己团队需不需要它。

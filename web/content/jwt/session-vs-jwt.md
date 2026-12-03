@@ -1,6 +1,6 @@
 ---
 title: "第 3 章：Session 与 JWT —— 两种凭证哲学"
-description: "配套实验：[Demo3 - JWT 无状态登录](../demos/03-jwt-login) 本章是手写 OAuth2 服务器（第 4 章）的前置知识：授权服务器签发的 Acce"
+description: "用'公章'的类比讲透 Session 与 JWT 两种凭证哲学：一个服务端可控却难扩缩，一个无状态跨服务却难吊销；并拆解 HS256/RS256 签发验签、密钥归属、安全边界与短 JWT 加 Refresh Token 的主流组合。"
 category: jwt
 series: sso-oauth-series
 seriesOrder: 3
@@ -8,6 +8,8 @@ tags: ["JWT", "认证"]
 date: 2026-09-03
 sourceRepo: https://github.com/yuxiangming/sso-oauth-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 sso-oauth-tutorial，本站并未原样复刻。本站没有选 Session，而是用 JWT 双 token + Redis jti 黑名单/版本号实现主动踢下线（`api/app/core/security.py`），既保留无状态验签又补上"签出难收回"的短板；密钥从环境变量读取（`api/app/core/config.py`），前端是 Nuxt3 而非 Vite SPA。
 
 > 配套实验：Demo3 - JWT 无状态登录
 > 本章是手写 OAuth2 服务器（第 4 章）的前置知识：授权服务器签发的 Access Token 本质上就是一种凭证，

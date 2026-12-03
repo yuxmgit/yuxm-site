@@ -9,6 +9,8 @@ date: 2026-12-01
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
 
+> **本站对照**：本文用本地 `examples/mq/docker-compose.yml` 搭 NameServer+Broker+Proxy（5.x 的 gRPC 端口是 8081），出自独立教学项目 `fullstack-cluster-tutorial`，本站并未原样复刻这套本地集群。本站 RocketMQ 演示接入的是腾讯云 TDMQ RocketMQ 5.x，走 gRPC Proxy 的 8080 端口（与教程本地的 8081 不同），同地域同 VPC 内网，代码在 `api/app/` 的 mq 相关模块，数据在演示表 `mq_demo_events`。后台 `/admin/mq` 采用 `MQ_MODE=auto`：配了凭据试云端、失败降级内存模拟，凭据在 `deploy/.env`，属于演示流水线而非生产级 MQ 业务。
+
 > 本系列共 4 章：① 架构与部署 → ② 消息类型实战 → ③ 可靠性（重试/死信/幂等）→ ④ 堆积治理与生产清单。配套代码 `examples/mq/rocketmq_exercises.py`。选型背景见[《消息队列三驾马车·0基础》](/posts/mq/mq-101-rabbitmq-kafka-rocketmq)。
 
 ## 0. RocketMQ 是什么（30 秒版）

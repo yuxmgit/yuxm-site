@@ -9,6 +9,8 @@ date: 2026-11-19
 sourceRepo: https://github.com/yuxiangming/yuxm-site
 ---
 
+> **本站对照**：本文即本站生产实现的记录，讲的正是 `api/app/core/security.py` 里的 JWT 吊销链路：Redis 键 `auth:bl:{jti}` 存登出黑名单（TTL 对齐 token 剩余有效期），`auth:ver:{user_id}` 存版本号用于踢下线。登录与登出路由在 `api/app/api/auth.py`，应用入口在 `api/app/main.py`。
+
 > 本站的**生产实现**就是这一章的活示例：登录 → 管理后台点"踢下线" → 前台下一秒 401 退出。所有代码均可在仓库 `api/app/core/` 下找到。
 > 前置知识：第 3 章（Session 与 JWT）、第 7 章（安全攻防）。
 

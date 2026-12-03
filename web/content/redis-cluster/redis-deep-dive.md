@@ -1,6 +1,6 @@
 ---
 title: "05 · Redis 详解：共享小黑板本身怎么保得住"
-description: "对应代码：`backend/app/session_store.py`、`deploy/redis/redis.conf`、`deploy/docker-compose.yml` "
+description: "从五大结构和过期淘汰讲透 Redis 为什么快、Session 为何适合用它，再拆解持久化、主从哨兵到 Cluster 的高可用阶梯与缓存三大经典问题。"
 category: redis-cluster
 series: fullstack-cluster-in-action
 seriesOrder: 5
@@ -8,6 +8,8 @@ tags: ["Redis", "集群"]
 date: 2026-08-05
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 fullstack-cluster-tutorial，本站并未原样复刻其集中式 Session 方案。本站不用 Session，登录态是 JWT 双 token + Redis 黑名单（`auth:bl:{jti}`），踢下线靠版本号（`auth:ver:{user_id}`），代码在 `api/app/core/security.py`；Redis 在本站还承担验证码缓存与限频。本站生产是单节点 Redis 7（开 AOF + 密码），文中的 3 主 3 从 Cluster（7001-7006）仅在 `deploy/docker-compose.demo.yml` 演示线，与生产隔离。
 
 > 对应代码：`backend/app/session_store.py`、`deploy/redis/redis.conf`、`deploy/docker-compose.yml`
 

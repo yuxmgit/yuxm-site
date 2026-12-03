@@ -12,7 +12,7 @@ date: 2026-12-03
 sourceRepo: https://github.com/yuxmgit/yuxm-site
 ---
 
-> 这篇文章里的每一个例子都来自本站（yuxm.site）的真实部署配置——腾讯云 CVM + Docker Compose + Jenkins 流水线。你可以拿着服务器上的 `deploy/.env` 对照着读，文中提到的每个文件都在仓库里。
+> **本站对照**：本文即本站（yuxm.site）真实部署安全的完整记录——腾讯云 CVM + Docker Compose + Jenkins 流水线。文中每个例子都来自本站实际配置：密钥文件 `deploy/.env`（被 `.gitignore` 忽略）、读取逻辑 `api/app/core/config.py`、JWT 签发 `api/app/core/security.py`、流水线 `deploy/jenkins/Jenkinsfile`。你可以拿着服务器上的 `deploy/.env` 对照着读，文中提到的每个文件都在仓库里。
 
 ## 一、背景说明：一个 .env 文件，值多少钱？
 
@@ -162,6 +162,110 @@ REDIS_PASSWORD=<强随机>                                  # 模板里是空的
 - **信封加密（Envelope Encryption）**：用一个受 KMS 保护的主密钥（CMK）去加密数据密钥，真正加密数据的是数据密钥，且用后即弃。好处是主密钥从不出 KMS、 Rotation 只换外层，海量数据不用重新加密。这是 KMS 的进阶玩法，等站点体量上来再研究不迟。
 
 一个务实的中间态：**把数据库密码留在 KMS，用 KMS 加密后存进 `.env`，应用启动时调用 KMS 解密**。这样即使 `.env` 泄漏，没有 CAM 凭据也解不开。对本站而言，当前体量下把 CVM 访问权限、安全组和 `chmod 600` 做扎实性价比最高；如果哪天 AK/SK 数量继续增多、或者开始多人协作，那就是往 KMS 演进的信号。
+
+### 2.4 实操命令速查：设 / 取 / 更新
+
+光讲道理没用，直接给命令。以下全部可以在本站服务器（`/opt/yuxm-site`，Ubuntu + Docker Compose）上照抄执行。
+
+#### 怎么“设”：把密钥放进去
+
+**① 生成一个强随机值（设密钥的第一步，永远用工具生成，不要手想）：**
+
+```bash
+# 32 字节十六进制随机串（生成 JWT_SECRET 就用它）
+python3 -c "import secrets; print(secrets.token_hex(32))"
+# 或者用 openssl，效果一样
+openssl rand -hex 32
+# 生成随机密码（MySQL/Redis 用，含大小写数字符号）
+openssl rand -base64 18
+```
+
+**② 设进 `.env` 文件（服务器的持久化配置，重启不丢）：**
+
+```bash
+cd /opt/yuxm-site
+# 手动编辑（最常用，改完顺手 chmod 600）
+vim deploy/.env && chmod 600 deploy/.env
+
+# 或者一条命令追加/替换（避免手滑改错别的行）
+grep -q '^JWT_SECRET=' deploy/.env \
+  && sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" deploy/.env \
+  || echo "JWT_SECRET=$(openssl rand -hex 32)" >> deploy/.env
+```
+
+**③ 设进 shell 会话（只对当前窗口生效，适合临时调试）：**
+
+```bash
+export MYSQL_PASSWORD='xxx'    # 当前终端有效，关掉窗口就没了
+echo $MYSQL_PASSWORD           # 验证
+# 想每次登录自动带上，就写进 ~/.bashrc——但注意：里面别放生产密钥！
+```
+
+**④ 设进容器（关键一步：改了 `.env` 必须 recreate 容器才生效）：**
+
+```bash
+cd /opt/yuxm-site/deploy
+docker compose up -d        # compose 检测到 env 变化会自动重建对应容器
+```
+
+#### 怎么“取”：把密钥读出来
+
+```bash
+# 取 shell 环境变量
+echo "$JWT_SECRET"
+printenv MYSQL_PASSWORD
+
+# 取 .env 里的某个值（不打开整个文件）
+grep '^JWT_SECRET=' deploy/.env
+
+# 取正在运行的容器里的真实生效值（验证 compose 是否注入成功）
+cd /opt/yuxm-site/deploy
+docker compose exec api printenv JWT_SECRET
+docker compose exec api printenv MYSQL_PASSWORD
+
+# 备份脚本就是这么读密码的（deploy/scripts/backup-mysql.sh 的原理）：
+docker compose exec mysql sh -c 'echo $MYSQL_ROOT_PASSWORD'
+```
+
+两个安全提醒：
+
+- **别把密钥 echo 到共享终端、日志或 CI 输出里**——取出来是给你人工核对的，不是让你截图发群的；
+- `source deploy/.env` 虽然方便，但会把整个文件加载进 shell，更推荐上面 `grep` 精准取单个值。
+
+#### 怎么“更新”：轮换密钥的正确姿势
+
+密钥更新 = 改配置 + 让服务生效 + **通知所有依赖方**。不同密钥的姿势不一样：
+
+```bash
+# ① 轮换 JWT_SECRET（影响：全站所有登录态失效，用户需要重新登录——接受后再执行）
+cd /opt/yuxm-site
+sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" deploy/.env
+cd deploy && docker compose up -d api
+
+# ② 更新 Redis 密码（先改 Redis 再改 .env，否则 api 连不上）
+docker compose exec redis redis-cli -a <旧密码> CONFIG SET requirepass "<新密码>"
+# 验证新密码可用后，改 deploy/.env 的 REDIS_PASSWORD，再重建 api
+sed -i "s|^REDIS_PASSWORD=.*|REDIS_PASSWORD=<新密码>|" deploy/.env
+docker compose up -d api
+
+# ③ 更新 MySQL 业务账号密码（先在数据库侧改，再同步 .env）
+docker compose exec mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e \
+  "ALTER USER 'yuxm'@'%' IDENTIFIED BY '<新密码>'; FLUSH PRIVILEGES;"
+sed -i "s|^MYSQL_PASSWORD=.*|MYSQL_PASSWORD=<新密码>|" deploy/.env
+docker compose up -d api
+
+# ④ 改完必须验证：容器真实生效值 == .env 值，且服务健康
+docker compose exec api printenv MYSQL_PASSWORD
+curl http://127.0.0.1/api/health
+```
+
+**更新时的三条铁律：**
+
+1. **先改“被连接的一方”，再改 `.env`，最后重建容器**——顺序反了服务会断连；
+2. **`.env` 属于运行时状态，改完不会进 Git，也永远不要进 Git**（这正是它存在服务器上的意义）；
+3. **轮换 `JWT_SECRET` 前，想清楚代价**：本站的 JWT 双 token 全部用这个密钥签名，换了它 = 全站用户被“踢下线”一次。对个人博客是小事，对多用户产品要挑低峰期。
+
+顺带一提：这就是 2.3 里 KMS 的价值所在——密钥多、机器多的时候，轮换靠 `sed` 手撸每一台服务器是不可维护的，KMS 的自动轮换 + API 分发才是正解。本站当前的密钥数量用上面的命令手动管完全够用。
 
 ## 三、流程总结：标准部署流程 + 配套安全清单
 

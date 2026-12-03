@@ -1,6 +1,6 @@
 ---
 title: "第 15 章 端到端完整实战"
-description: "难度：★★★　预计耗时：120 分钟 本章目标：把前面 14 章的所有零件拼成一台完整的机器：从 `git push` 到线上可访问，包含失败自动回滚，并完成两个标志性演示——**"
+description: "把前面各章的 Jenkinsfile、镜像、compose、脚本串成一条从 git push 到线上可访问的完整流水线，通过改文案三分钟生效和坏版本自动回滚两个演示验证全链路。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 15
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-16
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻其 docker save 传输链路。本站端到端发布由 `deploy/jenkins/Jenkinsfile` 六阶段流水线完成：检出、语法检查、构建 `yuxm-web:<BUILD_NUMBER>` + `latest` 双标签镜像、部署、健康检查、记录回滚点；失败回滚走 `deploy/scripts/rollback.sh`，生产编排见 `deploy/docker-compose.yml`。
 
 > 难度：★★★　预计耗时：120 分钟
 > 本章目标：把前面 14 章的所有零件拼成一台完整的机器：从 `git push` 到线上可访问，包含失败自动回滚，并完成两个标志性演示——**改一行代码 3 分钟生效**、**坏版本自动回滚**。

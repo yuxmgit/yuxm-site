@@ -1,6 +1,6 @@
 ---
 title: "第 19 章 故障演练手册"
-description: "难度：★★★　预计耗时：精读 60 分钟 / 随查随用 本章目标：一本\"症状 → 定位 → 根因 → 修复\"的查表手册。**遇到故障的正确姿势：先查这张表，10 分钟内没解决再翻对"
+description: "把前十八章散落的故障整理成症状到定位、根因、修复的查表手册，覆盖 SSH、Docker、Nginx、应用运行时与流水线五类场景，并附三个可照做的演练和一份第一分钟命令速查。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 19
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-20
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻其单机排障脚本。本站生产是六服务单机编排，排障入口是 `deploy/docker-compose.yml` 与 `deploy/nginx/nginx.conf`，回滚与版本记录见 `deploy/scripts/rollback.sh`；文中多副本、主从复制等场景属于教学集群，本站生产均为单节点。
 
 > 难度：★★★　预计耗时：精读 60 分钟 / 随查随用
 > 本章目标：一本"症状 → 定位 → 根因 → 修复"的查表手册。**遇到故障的正确姿势：先查这张表，10 分钟内没解决再翻对应章节深读。**

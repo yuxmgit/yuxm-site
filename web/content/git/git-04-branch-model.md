@@ -1,6 +1,6 @@
 ---
 title: "第 04 章 常见分支分配：主版本、开发版本、测试版本怎么摆"
-description: "难度：★★☆　预计耗时：50 分钟 本章目标：讲清团队协作里最常见的分支分配方案——main 主版本、develop 开发版本、release 测试版本、feature 功能分支、"
+description: "讲清 Git Flow 分支模型中 main、develop、release、feature、hotfix 五种角色的分工与合并流向，并介绍语义化版本和小团队可简化的 GitHub Flow。"
 category: git
 series: git-in-action
 seriesOrder: 4
@@ -8,6 +8,8 @@ tags: ["Git", "分支模型", "版本管理"]
 date: 2026-11-27
 sourceRepo: https://github.com/yuxiangming/git-practice
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 git-practice，本站并未原样复刻。本站未采用 Git Flow 的多分支发布模型，而是简化为单 `main` 分支；Jenkins 从仓库检出代码后按 `deploy/jenkins/Jenkinsfile` 构建，产出带构建号的双标签镜像并记录回滚点。
 
 > 难度：★★☆　预计耗时：50 分钟
 > 本章目标：讲清团队协作里最常见的分支分配方案——main 主版本、develop 开发版本、release 测试版本、feature 功能分支、hotfix 紧急修复。看完这章，你能回答：代码现在到底处于"哪条流水线的哪个环节"。

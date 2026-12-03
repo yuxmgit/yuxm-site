@@ -9,6 +9,8 @@ date: 2026-11-24
 sourceRepo: https://github.com/yuxiangming/yuxm-site
 ---
 
+> **本站对照**：本文即本站（yuxm.site）真实部署实现的完整记录，所有命令都来自腾讯云 CVM 2C4G / Ubuntu 上的实际执行。文中生产线对应 `deploy/docker-compose.yml`（nginx/web/api/mysql/redis/jenkins 六服务，mysql 与 redis 仅 `expose`、不映射宿主端口），集群演示线对应 `deploy/docker-compose.demo.yml`；发布与回滚见 `deploy/jenkins/Jenkinsfile`、`deploy/scripts/rollback.sh`，环境变量模板见 `.env.example`。
+
 > 本文是本站（yuxm.site）真实部署过程的完整复刻，环境为腾讯云 CVM 2C4G / Ubuntu。所有命令均为实际执行过的版本，**每行都有注释说明它在干什么、为什么这么干**。涉及文件：`deploy/docker-compose.yml`（生产）、`deploy/docker-compose.demo.yml`（集群演示）、`deploy/demo/mysql/`（主从配置）。
 
 ## 1. 先看全景：两条部署线

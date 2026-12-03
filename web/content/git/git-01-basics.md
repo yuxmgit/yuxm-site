@@ -1,6 +1,6 @@
 ---
 title: "第 01 章 Git 入门：把版本控制讲成大白话"
-description: "难度：★☆☆　预计耗时：45 分钟 本章目标：搞懂 Git 到底在管什么——工作区、暂存区、版本库三层结构，并掌握每天真正会用的十几个命令。学完这章，你就敢放心大胆地改代码了，"
+description: "用大白话讲清 Git 的工作区、暂存区、版本库三层结构，以及 add、commit、push、status、diff、stash 等日常高频命令，配合练习仓库从零上手，让你放心改代码、随时能反悔。"
 category: git
 series: git-in-action
 seriesOrder: 1
@@ -8,6 +8,8 @@ tags: ["Git", "版本控制"]
 date: 2026-11-27
 sourceRepo: https://github.com/yuxiangming/git-practice
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 git-practice，本站并未原样复刻。本站源码托管在 GitHub（https://github.com/yuxmgit/yuxm-site），Jenkins 通过 Credentials 里的 `repo-credentials`（GitHub 用户名 + PAT）拉取代码，流水线定义在 `deploy/jenkins/Jenkinsfile`。
 
 > 难度：★☆☆　预计耗时：45 分钟
 > 本章目标：搞懂 Git 到底在管什么——工作区、暂存区、版本库三层结构，并掌握每天真正会用的十几个命令。学完这章，你就敢放心大胆地改代码了，因为随时能"反悔"。

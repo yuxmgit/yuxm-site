@@ -9,6 +9,8 @@ date: 2026-12-01
 sourceRepo: https://github.com/yuxiangming/fullstack-cluster-tutorial
 ---
 
+> **本站对照**：本文的 Tag 过滤、定时消息、顺序与事务消息实验出自独立教学项目 `fullstack-cluster-tutorial`，跑在本地 `examples/mq/` 的 RocketMQ 上，本站并未原样复刻。本站 RocketMQ 演示接入的是腾讯云 TDMQ RocketMQ 5.x，走 gRPC Proxy 的 8080 端口，同地域同 VPC 内网，代码在 `api/app/` 的 mq 相关模块，数据在演示表 `mq_demo_events`。后台 `/admin/mq` 采用 `MQ_MODE=auto`：配了凭据试云端、失败降级内存模拟，凭据在 `deploy/.env`，属于演示流水线而非生产级 MQ 业务。
+
 > 上一章：[架构与部署](](/posts/mq/rocketmq-01-architecture)。本章是 RocketMQ 区别于 RabbitMQ/Kafka 的「招牌菜」专场。可跑代码：`examples/mq/rocketmq_exercises.py`（delay/produce/consume 子命令）。
 
 ## 1. Tag 过滤：Topic 内的二级分类

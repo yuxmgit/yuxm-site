@@ -1,6 +1,6 @@
 ---
 title: "第 9 章（进阶专题）：JWE —— 当令牌里的内容不能给别人看"
-description: "配套实验：[Demo8 - 加密令牌实验室](../demos/08-jwe-encrypted-token)（端口 3100，零依赖） 前置知识：第 3 章 Session 与 "
+description: "JWT 默认只是签名加 Base64 编码，payload 内容人人可读，放手机号、身份证等敏感信息就等于裸奔。本文用生活化类比讲透 JWE 加密令牌：五段结构、混合加密、公私钥与 CEK 的职责、密钥存储轮换，以及签名加加密的嵌套令牌。"
 category: jwt
 series: sso-oauth-series
 seriesOrder: 9
@@ -8,6 +8,8 @@ tags: ["JWT", "认证"]
 date: 2026-09-09
 sourceRepo: https://github.com/yuxiangming/sso-oauth-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 sso-oauth-tutorial，本站并未复刻 JWE 加密令牌。本站的登录态是 HS256 签名的 JWT 双 token（access/refresh），payload 含 sub、jti、ver、type，签发与校验代码在 `api/app/core/security.py`；密钥走环境变量而非硬编码（`api/app/core/config.py`）。本站不在令牌里放手机号等敏感信息，因此没有引入 JWE 的五段加密。
 
 > 配套实验：Demo8 - 加密令牌实验室（端口 3100，零依赖）
 > 前置知识：第 3 章 Session 与 JWT。

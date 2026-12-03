@@ -1,6 +1,6 @@
 ---
 title: "第 14 章 配置管理与数据持久化"
-description: "难度：★★☆　预计耗时：70 分钟 本章目标：把配置从\"散落在代码各处的字符串\"变成\"可审计、可回滚、不泄露\"的一套体系；同时把数据从\"容器里的临时文件\"变成\"删了容器也不丢\"的持"
+description: "讲清配置分层与密钥外置的做法，以及如何用 .env、权限控制和持久化卷让数据删了容器也不丢，并给出可验证的备份恢复流程与向前兼容的数据库迁移原则。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 14
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-15
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻其 SQLite + .env 方案。本站配置集中在 `api/app/core/config.py`（pydantic-settings，敏感项全部来自环境变量），真实密钥放在服务器 `/opt/yuxm-site/deploy/.env`（600 权限），生产用 MySQL 8 + Redis 7 单节点，备份脚本为 `deploy/scripts/backup-mysql.sh`。
 
 > 难度：★★☆　预计耗时：70 分钟
 > 本章目标：把配置从"散落在代码各处的字符串"变成"可审计、可回滚、不泄露"的一套体系；同时把数据从"容器里的临时文件"变成"删了容器也不丢"的持久化卷，并具备备份与恢复能力。

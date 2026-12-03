@@ -1,6 +1,6 @@
 ---
 title: "第 10 章 镜像与制品管理"
-description: "难度：★★★　预计耗时：80 分钟 本章目标：建立一套能追溯、能回滚、不撑爆磁盘、不被 2M 带宽拖死的制品管理规范——镜像怎么命名、tag 怎么打、推到哪、留多久、怎么在服务器上"
+description: "本章讲 CI/CD 中的镜像与制品管理：如何用构建号加 git sha 打出唯一可追溯的镜像 tag，配合 digest 锁定精确版本、瘦身提速、保留与清理策略，让回滚可靠、磁盘不被撑爆、2M 带宽也能快速拉到镜像。"
 category: docker
 series: cicd-pipeline-series
 seriesOrder: 10
@@ -8,6 +8,8 @@ tags: ["Docker", "部署"]
 date: 2026-10-11
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 `cicd-tutorial`，本站并未原样复刻其 GHCR 仓库推送流程。本站的制品思路类似但更轻：Jenkins 流水线（`deploy/jenkins/Jenkinsfile`）在本地构建 `yuxm-web:<BUILD_NUMBER>` 加 `:latest` 双标签镜像，用 `.deployed_build` / `.rollback_build` 记录回滚点（`deploy/scripts/rollback.sh`），不依赖外部镜像仓库；`latest` 只作参考，真正的回滚依据是构建号。
 
 > 难度：★★★　预计耗时：80 分钟
 > 本章目标：建立一套能追溯、能回滚、不撑爆磁盘、不被 2M 带宽拖死的制品管理规范——镜像怎么命名、tag 怎么打、推到哪、留多久、怎么在服务器上快速拉到。

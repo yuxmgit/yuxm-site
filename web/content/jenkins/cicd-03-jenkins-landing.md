@@ -1,6 +1,6 @@
 ---
 title: "第 03 章 Jenkins 落地"
-description: "难度：★★☆　预计耗时：60 分钟 本章目标：在你自己的 Windows 电脑上用 Docker 跑起一个 Jenkins，登录进去，并跑通第一条流水线。同时，你能用一张内存核算表"
+description: "手把手教你在本地 Windows 的 Docker 里安装 Jenkins、配置插件与管理员并跑通第一条流水线，同时用内存核算说明为什么 CI 要与生产服务器分离。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 3
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-04
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻：教程把 Jenkins 跑在本地 Windows Docker，本站则把它作为 `deploy/docker-compose.yml` 里的第六个服务与业务同机部署。本站 Jenkins 挂载 `/var/run/docker.sock`（DooD）构建镜像、挂载 `/opt/yuxm-site/deploy:/host-deploy` 读取部署文件，8080 端口在安全组里仅放行自己的 IP，流水线定义在 `deploy/jenkins/Jenkinsfile`。
 
 > 难度：★★☆　预计耗时：60 分钟
 > 本章目标：在你自己的 Windows 电脑上用 Docker 跑起一个 Jenkins，登录进去，并跑通第一条流水线。同时，你能用一张内存核算表，说服任何想把 Jenkins 装到生产服务器上的人。

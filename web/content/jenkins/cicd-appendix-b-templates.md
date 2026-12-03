@@ -1,11 +1,13 @@
 ---
 title: "附录 B 配置模板大全"
-description: "每个模板都对应正文某一章的完整讲解。此页是\"拿来即用\"的汇总，修改处用 `# ←` 标注。 ```json { \"log-driver\": \"json-file\","
+description: "汇总全书拿来即用的配置模板，涵盖 Docker daemon、生产 compose、Nginx 站点、后端镜像、Jenkinsfile、防 CRLF、测试门禁与 cron 清单，并标注每处需要修改的地方。"
 category: jenkins
 tags: ["Jenkins", "CI/CD"]
 date: 2026-10-23
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文模板出自独立教学项目 cicd-tutorial，本站并未原样套用。本站生产编排以 `deploy/docker-compose.yml` 为准，站点配置为 `deploy/nginx/nginx.conf` 与 `deploy/nginx/proxy_common.conf`；模板中的 cicd-demo 参数需按本站实际调整。
 
 > 每个模板都对应正文某一章的完整讲解。此页是"拿来即用"的汇总，修改处用 `# ←` 标注。
 

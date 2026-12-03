@@ -1,6 +1,6 @@
 ---
 title: "第 5 章：CAS 与 SAML —— 企业级 SSO 的两大经典方案"
-description: "配套实验：[Demo5 - CAS 最小实现](../demos/05-cas-minimal) 角色三个：CAS Server（认证中心）、CAS Client（业务应用）、用户"
+description: "梳理企业级 SSO 两大经典方案 CAS 与 SAML：前者用 TGT 加一次性 ST 实时验票，后者用私钥签名的 XML 断言离线验签；并对比角色、票据流程与差异，说明它们'管认证'而 OAuth2'只管授权'的分工。"
 category: oauth2
 series: sso-oauth-series
 seriesOrder: 5
@@ -8,6 +8,8 @@ tags: ["OAuth2", "SSO"]
 date: 2026-09-05
 sourceRepo: https://github.com/yuxiangming/sso-oauth-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 sso-oauth-tutorial，本站并未复刻 CAS Server 或 SAML IdP。本站的第三方登录是 GitHub/Gitee OAuth 客户端（回调 `https://yuxm.site/server/auth/{provider}/callback`），用 `new_oauth_state()`（`api/app/core/security.py`）生成 state 存 Redis 防 CSRF。本站自身的登录态是 JWT 双 token，不用 CAS 票据或 SAML 断言。
 
 > 配套实验：Demo5 - CAS 最小实现
 

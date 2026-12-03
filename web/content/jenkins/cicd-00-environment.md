@@ -1,6 +1,6 @@
 ---
 title: "第 00 章 环境与基本功"
-description: "难度：★☆☆　预计耗时：60~90 分钟（含动手） 本章目标：读完并动手做完，你能在一台陌生 Linux 服务器上，用命令回答这五个问题——**我是谁、机器什么配置、磁盘还剩多少、"
+description: "从零讲清 Linux 服务器环境自查的基本功：身份、系统、内存、磁盘、端口、权限与日志排查，并把检查流程固化成一份只读脚本，让你在陌生机器上不抓瞎。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 0
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-01
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻。本站生产是一台腾讯云 CVM 单机（2C4G、Ubuntu），用 `deploy/docker-compose.yml` 编排六个服务；教程里的 SSH 与端口排查对应到本站的安全约束，即 Jenkins 8080 端口仅在安全组放行自己的 IP，敏感配置放在服务器 `/opt/yuxm-site/deploy/.env`（chmod 600、git 忽略）。
 
 > 难度：★☆☆　预计耗时：60~90 分钟（含动手）
 > 本章目标：读完并动手做完，你能在一台陌生 Linux 服务器上，用命令回答这五个问题——**我是谁、机器什么配置、磁盘还剩多少、谁占了端口、服务为什么没起来**。

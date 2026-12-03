@@ -1,6 +1,6 @@
 ---
 title: "第 02 章 分支入门：时间线可以开岔"
-description: "难度：★☆☆　预计耗时：40 分钟 本章目标：理解分支的本质（一个可移动的指针），掌握创建、切换、合并、删除分支的全套命令。学完这章，你就敢开分支写实验性代码了——"
+description: "讲清 Git 分支的本质是一个可移动的指针，演示创建、切换、合并、删除分支与远程跟踪的全套命令，让你放心开分支写实验性代码，主分支毫发无损。"
 category: git
 series: git-in-action
 seriesOrder: 2
@@ -8,6 +8,8 @@ tags: ["Git", "分支"]
 date: 2026-11-27
 sourceRepo: https://github.com/yuxiangming/git-practice
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 git-practice，本站并未原样复刻。本站源码托管在 GitHub（https://github.com/yuxmgit/yuxm-site），实际采用单 `main` 分支协作，Jenkins 直接从仓库检出代码构建，流水线定义在 `deploy/jenkins/Jenkinsfile`；文中的 Git Flow 多分支模型本站并未使用。
 
 > 难度：★☆☆　预计耗时：40 分钟
 > 本章目标：理解分支的本质（一个可移动的指针），掌握创建、切换、合并、删除分支的全套命令。学完这章，你就敢开分支写实验性代码了——反正搞砸了，主分支毫发无损。

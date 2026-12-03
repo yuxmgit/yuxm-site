@@ -1,6 +1,6 @@
 ---
 title: "第 08 章 后端流水线实战"
-description: "难度：★★☆　预计耗时：75 分钟 本章目标：写出后端流水线并打出生产镜像，同时解决四个真实问题：依赖装得慢、测试只是摆设、SQLite 在容器里写不进去、服务重启时请求被硬切。 "
+description: "讲清后端流水线的依赖锁定、覆盖率门禁、多阶段非 root 镜像与数据持久化，并解决健康检查失败和优雅退出等真实上线问题。"
 category: jenkins
 series: cicd-pipeline-series
 seriesOrder: 8
@@ -8,6 +8,8 @@ tags: ["Jenkins", "CI/CD"]
 date: 2026-10-09
 sourceRepo: https://github.com/yuxiangming/cicd-tutorial
 ---
+
+> **本站对照**：本文 demo 出自独立教学项目 cicd-tutorial，本站并未原样复刻：教程用 SQLite 演示持久化，本站后端是 FastAPI（源码在 `api/`）并连接 MySQL 8 + Redis 7 单节点，配置见 `api/app/core/config.py`。本站流水线对后端做的是 `compileall` 语法检查（见 `deploy/jenkins/Jenkinsfile`），编排用 `deploy/docker-compose.yml` 的 healthcheck + depends_on 保证启动顺序，并构建带构建号与 `latest` 的双标签镜像。
 
 > 难度：★★☆　预计耗时：75 分钟
 > 本章目标：写出后端流水线并打出生产镜像，同时解决四个真实问题：依赖装得慢、测试只是摆设、SQLite 在容器里写不进去、服务重启时请求被硬切。
