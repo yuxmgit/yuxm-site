@@ -11,7 +11,9 @@ const props = defineProps<{
 
 const category = computed(() => getCategory(props.article.category))
 const chapterNo = computed(() =>
-  props.article.seriesOrder !== undefined ? String(props.article.seriesOrder).padStart(2, '0') : ''
+  props.article.series && props.article.seriesOrder != null
+    ? String(props.article.seriesOrder).padStart(2, '0')
+    : ''
 )
 const accent = computed(() =>
   `linear-gradient(90deg, ${category.value?.color || '#2563EB'} 0%, transparent 85%)`
