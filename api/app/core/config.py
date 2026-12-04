@@ -65,6 +65,9 @@ class Settings(BaseSettings):
     gitee_client_id: str = ""
     gitee_client_secret: str = ""
     gitee_redirect_uri: str = "http://localhost:3000/server/auth/gitee/callback"
+    qq_client_id: str = ""
+    qq_client_secret: str = ""
+    qq_redirect_uri: str = "http://localhost:3000/server/auth/qq/callback"
 
     # Cloudflare Turnstile 人机验证（登录/发短信前置）
     # site_key 公开、经 NUXT_PUBLIC_TURNSTILE_SITE_KEY 注入前端；secret_key 保密、仅后端使用。

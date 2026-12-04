@@ -140,7 +140,7 @@ const accountSubmit = async () => {
   }
 }
 
-const oauthLogin = async (provider: 'github' | 'gitee') => {
+const oauthLogin = async (provider: 'github' | 'gitee' | 'qq') => {
   errorMsg.value = ''
   try {
     const res = await $fetch<{ code: number; data: { authorize_url: string } }>(
@@ -291,6 +291,15 @@ const oauthLogin = async (provider: 'github' | 'gitee') => {
           >
             <span class="font-bold">G</span>
             使用 Gitee 登录
+          </button>
+          <button
+            class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#12B7F5] px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
+            @click="oauthLogin('qq')"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 1024 1024" fill="currentColor">
+              <path d="M512 64C282.2 64 96 250.2 96 480c0 116.8 47.4 222.5 124 298.9-6.2 40.7-22.4 84.2-45.6 113.3-8.1 10.2-1.4 25.2 11.7 25.2 51.5 0 98.9-19.4 133.9-43.5 60.3 22.5 125.4 34.7 192 34.7 229.8 0 416-186.2 416-416S741.8 64 512 64z m-96 288a48 48 0 1 1 0 96 48 48 0 0 1 0-96z m192 0a48 48 0 1 1 0 96 48 48 0 0 1 0-96z m-96 224c-83 0-152-46.4-168-108.4-3-11.7 7.4-22.4 19.3-19.9 12.9 2.8 40 4.3 148.7 4.3s135.8-1.5 148.7-4.3c11.9-2.5 22.3 8.2 19.3 19.9-16 62-85 108.4-168 108.4z" />
+            </svg>
+            使用 QQ 登录
           </button>
         </div>
 

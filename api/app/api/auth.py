@@ -50,6 +50,16 @@ OAUTH_CONFIG = {
         "redirect_uri": "gitee_redirect_uri",
         "scope": "user_info",
     },
+    "qq": {
+        "authorize_url": "https://graph.qq.com/oauth2.0/authorize",
+        "token_url": "https://graph.qq.com/oauth2.0/token",
+        "me_url": "https://graph.qq.com/oauth2.0/me",
+        "user_url": "https://graph.qq.com/user/get_user_info",
+        "client_id": "qq_client_id",
+        "client_secret": "qq_client_secret",
+        "redirect_uri": "qq_redirect_uri",
+        "scope": "get_user_info",
+    },
 }
 
 
@@ -357,13 +367,53 @@ async def oauth_authorize(provider: str) -> dict:
 
 async def _oauth_exchange(provider: str, code: str) -> dict:
     cfg = OAUTH_CONFIG[provider]
+    client_id = settings.__getattribute__(cfg["client_id"])
     async with httpx.AsyncClient(timeout=10) as client:
+        if provider == "qq":
+            # QQ 互联流程特殊：token 用 GET + fmt=json，openid 与用户信息分两步获取
+            token_resp = await client.get(
+                cfg["token_url"],
+                params={
+                    "grant_type": "authorization_code",
+                    "code": code,
+                    "client_id": client_id,
+                    "client_secret": settings.__getattribute__(cfg["client_secret"]),
+                    "redirect_uri": settings.__getattribute__(cfg["redirect_uri"]),
+                    "fmt": "json",
+                },
+            )
+            token_resp.raise_for_status()
+            access_token = token_resp.json().get("access_token")
+            if not access_token:
+                raise HTTPException(status.HTTP_400_BAD_REQUEST, "OAuth 换取 token 失败")
+            me_resp = await client.get(
+                cfg["me_url"], params={"access_token": access_token, "fmt": "json"}
+            )
+            me_resp.raise_for_status()
+            open_id = me_resp.json().get("openid", "")
+            if not open_id:
+                raise HTTPException(status.HTTP_400_BAD_REQUEST, "获取第三方用户信息失败")
+            user_resp = await client.get(
+                cfg["user_url"],
+                params={
+                    "access_token": access_token,
+                    "oauth_consumer_key": client_id,
+                    "openid": open_id,
+                },
+            )
+            user_resp.raise_for_status()
+            info = user_resp.json()
+            # 统一映射为通用字段（id/name/avatar_url），回调逻辑无需按 provider 分支
+            info["id"] = open_id
+            info["name"] = info.get("nickname") or ""
+            info["avatar_url"] = info.get("figureurl_qq_1") or info.get("figureurl_1") or ""
+            return info
         token_resp = await client.post(
             cfg["token_url"],
             data={
                 "grant_type": "authorization_code",
                 "code": code,
-                "client_id": settings.__getattribute__(cfg["client_id"]),
+                "client_id": client_id,
                 "client_secret": settings.__getattribute__(cfg["client_secret"]),
                 "redirect_uri": settings.__getattribute__(cfg["redirect_uri"]),
             },
