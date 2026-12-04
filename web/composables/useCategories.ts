@@ -18,6 +18,7 @@ export const CATEGORIES: CategoryMeta[] = [
   { key: 'git', name: 'Git 实战', description: '常用命令、分支合并两种方式、分支分配模型、GitHub 练习仓库', icon: 'GitBranch', color: '#F05032' },
   { key: 'mq', name: '消息队列', description: 'RabbitMQ / Kafka / RocketMQ 各自从零到精通：环境搭建、核心机制、可靠性、生产实践，全部配 Python + Docker 可跑练习', icon: 'Inbox', color: '#F97316' },
   { key: 'practice', name: '后端进阶实战', description: '架构选型、接口设计、数据库缓存、鉴权安全、部署运维、性能排查六大模块，每个核心考点配可运行的在线演示，原理 + 实操一体', icon: 'GraduationCap', color: '#E11D48' },
+  { key: 'ai', name: 'AI 编程', description: 'Vibe Coding 主流工具（Cursor / Claude Code / Copilot 等）工作流、上下文工程与增强版提示词模板库', icon: 'Sparkles', color: '#7C3AED' },
   // 新增 category 时：① 在 content/<key>/ 放 Markdown；② 在此登记；③ 同步 api/app/api/posts.py 的 VALID_CATEGORIES
 ]
 
@@ -46,7 +47,8 @@ export const SERIES: SeriesMeta[] = [
   { key: 'rabbitmq-zero-to-hero', category: 'mq', title: 'RabbitMQ 从零到精通', description: '环境搭建 → 交换机路由 → 可靠性三板斧 → 延迟队列/仲裁队列/生产清单，每章配可跑练习' },
   { key: 'kafka-zero-to-hero', category: 'mq', title: 'Kafka 从零到精通', description: '核心概念 → 生产者深入 → 消费者与 Rebalance → 顺序/Exactly-Once/堆积治理' },
   { key: 'rocketmq-zero-to-hero', category: 'mq', title: 'RocketMQ 从零到精通', description: '架构部署 → 消息类型（定时/事务）→ 重试死信幂等 → 堆积治理与生产清单' },
-  { key: 'backend-core-lab', category: 'practice', title: '后端核心考点实战', description: '架构选型、接口设计、数据库缓存、鉴权安全、部署运维、性能排查：每章配可运行在线演示' }
+  { key: 'backend-core-lab', category: 'practice', title: '后端核心考点实战', description: '架构选型、接口设计、数据库缓存、鉴权安全、部署运维、性能排查：每章配可运行在线演示' },
+  { key: 'vibe-coding-in-action', category: 'ai', title: 'Vibe Coding 实战', description: '主流 AI 编程工具工作流、上下文工程与增强版提示词模板库' }
 ]
 
 export function getSeries(key: string): SeriesMeta | undefined {
