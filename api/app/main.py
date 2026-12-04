@@ -96,6 +96,7 @@ def create_app() -> FastAPI:
 
     from app.api.admin import router as admin_router
     from app.api.auth import router as auth_router
+    from app.api.interview import router as interview_router
     from app.api.interactive import router as interactive_router
     from app.api.learning import router as learning_router
     from app.api.manage import router as manage_router
@@ -108,6 +109,7 @@ def create_app() -> FastAPI:
     from app.api.subscribe import router as subscribe_router
 
     app.include_router(auth_router, prefix=API_PREFIX)
+    app.include_router(interview_router, prefix=API_PREFIX)  # 面试复习演示（纯内存，无 DB 依赖）
     app.include_router(stats_router, prefix=API_PREFIX)
     app.include_router(site_router, prefix=API_PREFIX)
     app.include_router(interactive_router, prefix=API_PREFIX)

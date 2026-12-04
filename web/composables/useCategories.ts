@@ -17,6 +17,7 @@ export const CATEGORIES: CategoryMeta[] = [
   { key: 'python-frameworks', name: 'Python 框架', description: 'FastAPI / Flask / Django 对比实战', icon: 'Code', color: '#0EA5E9' },
   { key: 'git', name: 'Git 实战', description: '常用命令、分支合并两种方式、分支分配模型、GitHub 练习仓库', icon: 'GitBranch', color: '#F05032' },
   { key: 'mq', name: '消息队列', description: 'RabbitMQ / Kafka / RocketMQ 各自从零到精通：环境搭建、核心机制、可靠性、生产实践，全部配 Python + Docker 可跑练习', icon: 'Inbox', color: '#F97316' },
+  { key: 'interview', name: '面试复习', description: '后端高频考点按六大模块组织：每个考点配可运行的在线演示，原理 + 实操一体复习', icon: 'GraduationCap', color: '#E11D48' },
   // 新增 category 时：① 在 content/<key>/ 放 Markdown；② 在此登记；③ 同步 api/app/api/posts.py 的 VALID_CATEGORIES
 ]
 
@@ -44,7 +45,8 @@ export const SERIES: SeriesMeta[] = [
   { key: 'mq-in-action', category: 'mq', title: '消息队列三驾马车·0基础', description: 'RabbitMQ、Kafka、RocketMQ 大章：生动比喻、三款对比、Python + Docker 动手实验室' },
   { key: 'rabbitmq-zero-to-hero', category: 'mq', title: 'RabbitMQ 从零到精通', description: '环境搭建 → 交换机路由 → 可靠性三板斧 → 延迟队列/仲裁队列/生产清单，每章配可跑练习' },
   { key: 'kafka-zero-to-hero', category: 'mq', title: 'Kafka 从零到精通', description: '核心概念 → 生产者深入 → 消费者与 Rebalance → 顺序/Exactly-Once/堆积治理' },
-  { key: 'rocketmq-zero-to-hero', category: 'mq', title: 'RocketMQ 从零到精通', description: '架构部署 → 消息类型（定时/事务）→ 重试死信幂等 → 堆积治理与生产清单' }
+  { key: 'rocketmq-zero-to-hero', category: 'mq', title: 'RocketMQ 从零到精通', description: '架构部署 → 消息类型（定时/事务）→ 重试死信幂等 → 堆积治理与生产清单' },
+  { key: 'interview-review', category: 'interview', title: '后端面试六模块复习', description: '架构选型、接口设计、数据库缓存、鉴权安全、部署运维、性能排查：每章配可运行在线演示' }
 ]
 
 export function getSeries(key: string): SeriesMeta | undefined {

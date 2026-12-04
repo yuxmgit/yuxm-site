@@ -20,7 +20,7 @@ from app.models.user import User
 # 新增分类需同时改这两处，否则后台在线文章会被 400 拒绝。
 VALID_CATEGORIES = {
     "redis-cluster", "mysql", "jenkins", "docker", "jwt", "oauth2",
-    "python-frameworks", "git", "mq", "site",
+    "python-frameworks", "git", "mq", "site", "interview",
 }
 
 

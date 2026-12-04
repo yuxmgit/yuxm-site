@@ -187,6 +187,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           </transition>
         </div>
 
+        <NuxtLink to="/interview" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="navClass('/interview')">面试复习</NuxtLink>
         <NuxtLink to="/series" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="navClass('/series')">学习路径</NuxtLink>
         <NuxtLink to="/guestbook" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="navClass('/guestbook')">留言板</NuxtLink>
         <NuxtLink to="/about" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="navClass('/about')">关于</NuxtLink>
@@ -281,6 +282,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     <transition name="fade">
       <div v-if="mobileOpen" class="border-t border-slate-200 bg-white px-4 py-3 md:hidden dark:border-slate-700 dark:bg-slate-900">
         <NuxtLink to="/" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">首页</NuxtLink>
+        <NuxtLink to="/interview" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">面试复习</NuxtLink>
         <NuxtLink to="/series" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">学习路径</NuxtLink>
         <NuxtLink to="/guestbook" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">留言板</NuxtLink>
         <NuxtLink to="/about" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">关于</NuxtLink>
