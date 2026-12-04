@@ -12,7 +12,7 @@
 | 后端 | FastAPI + SQLAlchemy(async) + MySQL 8 + Redis |
 | 认证 | JWT 双 token（含 jti）+ Redis 黑名单/版本号实时踢下线；GitHub / Gitee OAuth2；腾讯云 SMS 验证码（IP+手机号双重限频） |
 | 管理 | /admin 后台：站点设置、文章管理、用户管理（踢下线/封禁）、数据看板 |
-| 面试复习 | /interview 六大模块（架构选型/接口设计/数据库缓存/鉴权安全/部署运维/性能排查），每模块配 `/api/interview/*` 可运行演示端点（纯内存实现，不依赖 MySQL/Redis） |
+| 后端进阶实战 | /practice 六大模块（架构选型/接口设计/数据库缓存/鉴权安全/部署运维/性能排查），每模块配 `/api/practice/*` 可运行演示端点（纯内存实现，不依赖 MySQL/Redis） |
 | 部署 | Docker Compose + Nginx + HTTPS + Jenkins 流水线 |
 
 ## 目录结构
@@ -26,9 +26,9 @@ yuxm-site/
 └── docs/       # 内容迁移规范、服务器加固、上线流程
 ```
 
-### 面试复习模块（/interview）
+### 后端进阶实战模块（/practice）
 
-面向面试复习场景的结构化内容：六大模块（`web/content/interview/`，category `interview`，系列 `interview-review`），每模块 = 高频题要点手册 + 交互式演示组件（`web/components/interview/`）+ 可运行后端端点（`api/app/api/interview.py`，挂 `/api/interview` 前缀、公开访问、纯内存无 DB 依赖）。演示包括：选型加权评分器、幂等键防重、令牌桶限流、缓存击穿/雪崩模拟、深分页成本对比、JWT 签发/篡改/验签、口令哈希对比、金丝雀发布模拟、串行 vs 并发 IO、N+1 对比、慢接口瀑布分解。新增分类时同步 `useCategories.ts`、`api/app/api/posts.py` 的 `VALID_CATEGORIES` 与本段说明。
+结构化的进阶实战内容：六大模块（`web/content/practice/`，category `practice`，系列 `backend-core-lab`），每模块 = 核心考点手册 + 交互式演示组件（`web/components/practice/`）+ 可运行后端端点（`api/app/api/practice.py`，挂 `/api/practice` 前缀、公开访问、纯内存无 DB 依赖）。演示包括：选型加权评分器、幂等键防重、令牌桶限流、缓存击穿/雪崩模拟、深分页成本对比、JWT 签发/篡改/验签、口令哈希对比、金丝雀发布模拟、串行 vs 并发 IO、N+1 对比、慢接口瀑布分解。新增分类时同步 `useCategories.ts`、`api/app/api/posts.py` 的 `VALID_CATEGORIES` 与本段说明。
 
 ## 本地开发
 

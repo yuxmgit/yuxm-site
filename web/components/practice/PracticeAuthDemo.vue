@@ -17,7 +17,7 @@ const issueJwt = async () => {
   jwtErr.value = ''
   verifyResult.value = null
   try {
-    const res = await $fetch<{ code: number; data: JwtIssued }>('/api/interview/auth/jwt/issue', {
+    const res = await $fetch<{ code: number; data: JwtIssued }>('/api/practice/auth/jwt/issue', {
       baseURL: config.public.apiBase,
       method: 'POST',
       body: { sub: 'user-42', role: 'user', ttl_sec: 900 }
@@ -35,7 +35,7 @@ const verifyJwt = async (tamper: boolean) => {
   jwtLoading.value = true
   jwtErr.value = ''
   try {
-    const res = await $fetch<{ code: number; data: VerifyResult }>('/api/interview/auth/jwt/verify', {
+    const res = await $fetch<{ code: number; data: VerifyResult }>('/api/practice/auth/jwt/verify', {
       baseURL: config.public.apiBase,
       method: 'POST',
       body: { token: issued.value.token, tamper }
@@ -60,7 +60,7 @@ const runHash = async () => {
   hashLoading.value = true
   hashErr.value = ''
   try {
-    const res = await $fetch<{ code: number; data: { rows: HashRow[] } }>('/api/interview/auth/password', {
+    const res = await $fetch<{ code: number; data: { rows: HashRow[] } }>('/api/practice/auth/password', {
       baseURL: config.public.apiBase,
       method: 'POST',
       body: { password: password.value }

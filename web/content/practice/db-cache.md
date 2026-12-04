@@ -1,14 +1,14 @@
 ---
 title: "模块三：数据库与缓存"
 description: "索引与执行计划、事务隔离级别、主从读写分离、缓存穿透/击穿/雪崩与防护、深分页优化，配并发回源与深分页在线演示。"
-category: interview
-series: interview-review
+category: practice
+series: backend-core-lab
 seriesOrder: 3
-tags: ["面试", "MySQL", "Redis", "缓存"]
+tags: ["MySQL", "Redis", "缓存"]
 date: 2026-12-03
 ---
 
-> 复习方式：打开 [在线演示](/interview/db-cache)，先用「无防护」模式并发 20 个请求看 DB 被打穿的次数，再开「单飞锁」对比——面试时你就有第一手数据可讲。
+> 学习方式：打开 [在线演示](/practice/db-cache)，先用「无防护」模式并发 20 个请求看 DB 被打穿的次数，再开「单飞锁」对比——讨论方案时你就有第一手数据可讲。
 
 ## 高频考点地图
 
@@ -49,7 +49,7 @@ offset 语义是「扫过并丢弃前 100 万行」，成本随页码线性增�
 - **缓存击穿模拟**：并发数、DB 延迟可调，开关单飞锁，对比回源次数（20 并发 20 次回源 → 1 次）。
 - **雪崩 TTL 分布**：相同 TTL vs ±20% 抖动的失效直方图。
 - **深分页对比**：10 万行数据上 offset 与游标的扫描成本对比（按 InnoDB 成本模型估算）。
-- 演示接口：`POST /api/interview/cache/stampede`、`GET /api/interview/cache/avalanche`、`GET /api/interview/cache/pagination`。
+- 演示接口：`POST /api/practice/cache/stampede`、`GET /api/practice/cache/avalanche`、`GET /api/practice/cache/pagination`。
 
 ## 延伸阅读（站内）
 

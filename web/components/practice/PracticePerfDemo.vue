@@ -18,7 +18,7 @@ const runIo = async () => {
   ioLoading.value = true
   ioErrMsg.value = ''
   try {
-    const res = await $fetch<{ code: number; data: IoResult }>('/api/interview/perf/io', {
+    const res = await $fetch<{ code: number; data: IoResult }>('/api/practice/perf/io', {
       baseURL: config.public.apiBase,
       method: 'POST',
       body: { tasks: ioTasks.value, latency_ms: ioLatency.value }
@@ -39,7 +39,7 @@ const npLoading = ref(false)
 const runNp = async () => {
   npLoading.value = true
   try {
-    const res = await $fetch<{ code: number; data: NpResult }>(`/api/interview/perf/n-plus-one?authors=${npAuthors.value}&posts_per_author=10`, { baseURL: config.public.apiBase })
+    const res = await $fetch<{ code: number; data: NpResult }>(`/api/practice/perf/n-plus-one?authors=${npAuthors.value}&posts_per_author=10`, { baseURL: config.public.apiBase })
     npResult.value = res.data
   } catch { /* 演示容错 */ } finally {
     npLoading.value = false
@@ -54,7 +54,7 @@ const segInputs = ref({ db_ms: 420, cache_ms: 2, downstream_ms: 180, render_ms: 
 const runTrace = async () => {
   traceLoading.value = true
   try {
-    const res = await $fetch<{ code: number; data: TraceResult }>('/api/interview/troubleshoot/trace', {
+    const res = await $fetch<{ code: number; data: TraceResult }>('/api/practice/troubleshoot/trace', {
       baseURL: config.public.apiBase,
       method: 'POST',
       body: segInputs.value

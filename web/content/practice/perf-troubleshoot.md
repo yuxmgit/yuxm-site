@@ -1,14 +1,14 @@
 ---
 title: "模块六：性能优化与故障排查"
 description: "并发模型（串行 vs 并发 IO）、N+1 查询治理、缓存命中与多级缓存、慢接口瀑布分解、线上排查方法论，配并发收益与 N+1 对比在线演示。"
-category: interview
-series: interview-review
+category: practice
+series: backend-core-lab
 seriesOrder: 6
-tags: ["面试", "性能优化", "故障排查", "N+1"]
+tags: ["性能优化", "故障排查", "N+1"]
 date: 2026-12-03
 ---
 
-> 复习方式：打开 [在线演示](/interview/perf-troubleshoot)，先看串行 6 个下游调用 vs gather 并发的真实耗时差，再用瀑布分解器定位一个慢接口的瓶颈段。
+> 学习方式：打开 [在线演示](/practice/perf-troubleshoot)，先看串行 6 个下游调用 vs gather 并发的真实耗时差，再用瀑布分解器定位一个慢接口的瓶颈段。
 
 ## 高频考点地图
 
@@ -51,7 +51,7 @@ date: 2026-12-03
 - **串行 vs 并发**：任务数与单调用延迟可调，真实计时对比 + 加速比。
 - **N+1 vs JOIN**：作者数可调，对比查询条数与耗时，附 ORM 排查方法。
 - **耗时瀑布分解**：各段耗时输入，自动算占比、定位瓶颈段并给出针对性优化建议。
-- 演示接口：`POST /api/interview/perf/io`、`GET /api/interview/perf/n-plus-one`、`POST /api/interview/troubleshoot/trace`。
+- 演示接口：`POST /api/practice/perf/io`、`GET /api/practice/perf/n-plus-one`、`POST /api/practice/troubleshoot/trace`。
 
 ## 延伸阅读（站内）
 

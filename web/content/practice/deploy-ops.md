@@ -1,14 +1,14 @@
 ---
 title: "模块五：部署与运维"
 description: "Docker 与 Compose、Nginx 与 HTTPS、CI/CD 流水线设计、发布策略对比（滚动/蓝绿/灰度）、可观测性三支柱，配金丝雀发布模拟器在线演示。"
-category: interview
-series: interview-review
+category: practice
+series: backend-core-lab
 seriesOrder: 5
-tags: ["面试", "Docker", "CI/CD", "灰度发布"]
+tags: ["Docker", "CI/CD", "灰度发布"]
 date: 2026-12-03
 ---
 
-> 复习方式：打开 [在线演示](/interview/deploy-ops)，把新版本错误率调到回滚阈值之上，观察金丝雀发布如何在 5% 流量阶段自动刹车——这就是「发布治理」的答案具象化。
+> 学习方式：打开 [在线演示](/practice/deploy-ops)，把新版本错误率调到回滚阈值之上，观察金丝雀发布如何在 5% 流量阶段自动刹车——这就是「发布治理」的具象化。
 
 ## 高频考点地图
 
@@ -47,10 +47,10 @@ TLS 1.2 简化版：ClientHello（随机数 + 支持算法）→ ServerHello + �
 ## 本模块在线演示
 
 - **金丝雀发布模拟器**：可调放量序列、新版本错误率、回滚阈值；每步展示观测错误率、p99 与决策（继续放量/自动回滚）。
-- 演示接口：`POST /api/interview/ops/canary`。
+- 演示接口：`POST /api/practice/ops/canary`。
 
 ## 延伸阅读（站内）
 
 - `deploy/docker-compose.yml`：本站生产编排；`deploy/jenkins/Jenkinsfile`：六阶段流水线
-- `jenkins/cicd-appendix-c-interview`：CI/CD 面试 40 题带要点
+- `jenkins/cicd-appendix-c-interview`：CI/CD 40 题要点速查
 - `docker/deploy-full-guide`：全栈部署实录

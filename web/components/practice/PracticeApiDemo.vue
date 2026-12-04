@@ -20,7 +20,7 @@ const submitOrder = async () => {
   idemLoading.value = true
   idemErr.value = ''
   try {
-    const res = await $fetch<{ code: number; data: IdemResult }>('/api/interview/api-design/idempotency', {
+    const res = await $fetch<{ code: number; data: IdemResult }>('/api/practice/api-design/idempotency', {
       baseURL: config.public.apiBase,
       method: 'POST',
       body: { key: idemKey.value, amount: 99.0 }
@@ -46,7 +46,7 @@ const fireRequests = async () => {
   rateLoading.value = true
   rateErr.value = ''
   try {
-    const res = await $fetch<{ code: number; data: RateResult }>('/api/interview/api-design/rate-limit', {
+    const res = await $fetch<{ code: number; data: RateResult }>('/api/practice/api-design/rate-limit', {
       baseURL: config.public.apiBase,
       method: 'POST',
       body: { capacity: capacity.value, refill_per_sec: refill.value, burst_requests: 12 }

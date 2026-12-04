@@ -1,14 +1,14 @@
 ---
 title: "模块二：接口设计与数据交互"
 description: "REST 规范、统一响应与错误码、幂等性、限流算法、接口版本化与兼容性设计，配幂等性与令牌桶限流在线演示。"
-category: interview
-series: interview-review
+category: practice
+series: backend-core-lab
 seriesOrder: 2
-tags: ["面试", "REST", "幂等性", "限流"]
+tags: ["REST", "幂等性", "限流"]
 date: 2026-12-03
 ---
 
-> 复习方式：背完要点后打开 [在线演示](/interview/api-design)，亲手用同一个 Idempotency-Key 重复提交，观察「只扣一次款」是怎么实现的。
+> 学习方式：背完要点后打开 [在线演示](/practice/api-design)，亲手用同一个 Idempotency-Key 重复提交，观察「只扣一次款」是怎么实现的。
 
 ## 高频考点地图
 
@@ -48,7 +48,7 @@ date: 2026-12-03
 
 - **幂等性演示**：同一 key 重复 POST，首次建单、后续回放，`replayed` 字段直观可见。
 - **令牌桶限流演示**：突发 12 个请求打进容量 5、速率 2/s 的桶，逐个请求的放行/拒绝与 `Retry-After` 一目了然。
-- 演示接口：`POST /api/interview/api-design/idempotency`、`POST /api/interview/api-design/rate-limit`。
+- 演示接口：`POST /api/practice/api-design/idempotency`、`POST /api/practice/api-design/rate-limit`。
 
 ## 延伸阅读（站内）
 

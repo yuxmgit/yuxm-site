@@ -37,7 +37,7 @@ const run = async () => {
   loading.value = true
   errMsg.value = ''
   try {
-    const res = await $fetch<{ code: number; data: ScoreResp }>('/api/interview/architecture/score', {
+    const res = await $fetch<{ code: number; data: ScoreResp }>('/api/practice/architecture/score', {
       baseURL: config.public.apiBase,
       method: 'POST',
       body: { weights: weights.value, candidates: candidates.value }

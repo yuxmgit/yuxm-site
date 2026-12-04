@@ -1,14 +1,14 @@
 ---
 title: "模块四：鉴权与安全"
 description: "Session 与 JWT 之争、双 token 与踢下线、OAuth2 流程、口令存储方案对比、SQL 注入/XSS/CSRF 防御，配 JWT 签发验签与口令哈希在线演示。"
-category: interview
-series: interview-review
+category: practice
+series: backend-core-lab
 seriesOrder: 4
-tags: ["面试", "JWT", "OAuth2", "安全"]
+tags: ["JWT", "OAuth2", "安全"]
 date: 2026-12-03
 ---
 
-> 复习方式：打开 [在线演示](/interview/auth-security)，签一枚 JWT 改掉 payload 里的 role 再验签，看签名校验如何拦截提权攻击——比背八股记得牢。
+> 学习方式：打开 [在线演示](/practice/auth-security)，签一枚 JWT 改掉 payload 里的 role 再验签，看签名校验如何拦截提权攻击——比死记结论记得牢。
 
 ## 高频考点地图
 
@@ -47,9 +47,9 @@ MD5/SHA-256 是快哈希，GPU 每秒可算百亿次，撞库成本低；且无�
 
 - **JWT 实验室**：签发 → 查看 header/payload 明文 → 篡改 role 提权 → 验签拦截，完整攻防闭环。
 - **口令哈希对比**：MD5 / SHA-1+盐 / PBKDF2-12万轮的真实耗时与 GPU 破解成本估算。
-- 演示接口：`POST /api/interview/auth/jwt/issue`、`POST /api/interview/auth/jwt/verify`、`POST /api/interview/auth/password`。
+- 演示接口：`POST /api/practice/auth/jwt/issue`、`POST /api/practice/auth/jwt/verify`、`POST /api/practice/auth/password`。
 
 ## 延伸阅读（站内）
 
 - `jwt/redis-blacklist-kick-offline`：本站踢下线的真实实现
-- `jwt/sso-summary-interview`、`oauth2/security-attack-defense`：SSO 面试题与安全攻防
+- `jwt/sso-summary-interview`、`oauth2/security-attack-defense`：SSO 要点速查与安全攻防

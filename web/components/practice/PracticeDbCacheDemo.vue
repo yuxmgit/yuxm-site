@@ -20,7 +20,7 @@ const runStampede = async () => {
   stampedeLoading.value = true
   stampedeErr.value = ''
   try {
-    const res = await $fetch<{ code: number; data: StampedeResult }>('/api/interview/cache/stampede', {
+    const res = await $fetch<{ code: number; data: StampedeResult }>('/api/practice/cache/stampede', {
       baseURL: config.public.apiBase,
       method: 'POST',
       body: { concurrent: concurrent.value, db_latency_ms: dbLatency.value, use_singleflight: useSingleflight.value }
@@ -44,7 +44,7 @@ const maxHist = computed(() => {
 const runAvalanche = async () => {
   avalancheLoading.value = true
   try {
-    const res = await $fetch<{ code: number; data: AvalancheResult }>('/api/interview/cache/avalanche?keys=200&window_sec=60', { baseURL: config.public.apiBase })
+    const res = await $fetch<{ code: number; data: AvalancheResult }>('/api/practice/cache/avalanche?keys=200&window_sec=60', { baseURL: config.public.apiBase })
     avalanche.value = res.data
   } catch { /* 演示容错 */ } finally {
     avalancheLoading.value = false
@@ -59,7 +59,7 @@ const paginationLoading = ref(false)
 const runPagination = async () => {
   paginationLoading.value = true
   try {
-    const res = await $fetch<{ code: number; data: PaginationResult }>(`/api/interview/cache/pagination?page=${page.value}`, { baseURL: config.public.apiBase })
+    const res = await $fetch<{ code: number; data: PaginationResult }>(`/api/practice/cache/pagination?page=${page.value}`, { baseURL: config.public.apiBase })
     pagination.value = res.data
   } catch { /* 演示容错 */ } finally {
     paginationLoading.value = false

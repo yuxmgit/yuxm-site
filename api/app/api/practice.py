@@ -1,8 +1,8 @@
-"""面试复习演示接口：六大模块的"可运行考点"，全部纯内存实现，不依赖 MySQL/Redis。
+"""后端进阶实战演示接口：六大模块的"可运行考点"，全部纯内存实现，不依赖 MySQL/Redis。
 
 与 mq.py 的定位类似——教程内容的可交互印证：文章讲原理，这里给真跑得动的最小实现。
-看板页面：web/pages/interview/index.vue、web/pages/interview/[module].vue
-组件目录：web/components/interview/
+看板页面：web/pages/practice/index.vue、web/pages/practice/[module].vue
+组件目录：web/components/practice/
 
 公开访问（无需登录），演示本身无副作用（幂等键、限流桶等状态仅存进程内存）。
 """
@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-router = APIRouter(prefix="/interview", tags=["interview-demo"])
+router = APIRouter(prefix="/practice", tags=["practice-demo"])
 
 # 进程内演示状态（重启即清空，这正是"有状态服务为什么要外置存储"的活教材）
 _IDEMPOTENCY_STORE: dict[str, dict] = {}
@@ -36,7 +36,7 @@ def _ms(start: float) -> float:
 # ---------------------------------------------------------------- modules
 @router.get("/modules")
 async def list_modules() -> dict:
-    """六大模块元信息（与前端 useInterviewModules.ts 保持同构，供 OpenAPI 使用方参考）。"""
+    """六大模块元信息（与前端 usePracticeModules.ts 保持同构，供 OpenAPI 使用方参考）。"""
     return {"code": 0, "data": [
         {"key": "backend-architecture", "name": "后端架构与技术选型", "demo": "architecture/score"},
         {"key": "api-design", "name": "接口设计与数据交互", "demo": "api-design/*"},
@@ -60,7 +60,7 @@ class ScoreIn(BaseModel):
 
 @router.post("/architecture/score")
 async def architecture_score(body: ScoreIn) -> dict:
-    """技术选型加权评分器：把「面试怎么答选型题」变成可计算的矩阵。"""
+    """技术选型加权评分器：把「结论必须绑定场景权重」变成可计算的矩阵。"""
     raw_weights = {k: max(0.0, float(v)) for k, v in body.weights.items() if float(v) > 0}
     total_w = sum(raw_weights.values()) or 1.0
     weights = {k: v / total_w for k, v in raw_weights.items()}
@@ -84,7 +84,7 @@ async def architecture_score(body: ScoreIn) -> dict:
         "weights": {k: round(v, 4) for k, v in weights.items()},
         "ranking": results,
         "winner": results[0]["name"] if results else None,
-        "note": "结论必须绑定场景权重：换个权重排名就会变——这正是选型题的得分点",
+        "note": "结论必须绑定场景权重：换个权重排名就会变——没有全局最优，只有场景最优",
     }}
 
 
@@ -266,7 +266,7 @@ async def deep_pagination_demo(rows: int = 100_000, page: int = 5000, size: int 
 
 
 # ------------------------------------------------- 4. 鉴权与安全
-_DEMO_SECRET = b"interview-demo-secret-do-not-use-in-prod"
+_DEMO_SECRET = b"practice-demo-secret-do-not-use-in-prod"
 
 
 def _b64url(data: bytes) -> str:
@@ -314,7 +314,7 @@ async def jwt_issue(body: JwtIssueIn) -> dict:
         "header": json.loads(base64.urlsafe_b64decode(h + "=" * (-len(h) % 4))),
         "payload": payload,
         "structure": "header.payload.signature —— 前两段只是 Base64URL 编码，明文可见，所以 JWT 绝不能放敏感数据",
-        "verifyEndpoint": "POST /api/interview/auth/jwt/verify",
+        "verifyEndpoint": "POST /api/practice/auth/jwt/verify",
     }}
 
 
@@ -512,7 +512,7 @@ class TraceIn(BaseModel):
 
 @router.post("/troubleshoot/trace")
 async def latency_trace_demo(body: TraceIn) -> dict:
-    """慢接口耗时瀑布分解：各段耗时 + 自动定位建议（面试讲排查思路的直接素材）。"""
+    """慢接口耗时瀑布分解：各段耗时 + 自动定位建议（排查思路的直接素材）。"""
     segments = [
         {"name": "DB 查询", "ms": body.db_ms, "color": "#EF4444"},
         {"name": "缓存读写", "ms": body.cache_ms, "color": "#10B981"},

@@ -14,7 +14,7 @@ const run = async () => {
   loading.value = true
   errMsg.value = ''
   try {
-    const res = await $fetch<{ code: number; data: CanaryResult }>('/api/interview/ops/canary', {
+    const res = await $fetch<{ code: number; data: CanaryResult }>('/api/practice/ops/canary', {
       baseURL: config.public.apiBase,
       method: 'POST',
       body: { steps: [5, 20, 50, 100], error_rate_pct: errorRate.value, threshold_pct: threshold.value, requests_per_step: 2000 }

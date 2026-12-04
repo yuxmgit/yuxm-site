@@ -1,14 +1,14 @@
 ---
 title: "模块一：后端架构与技术选型"
 description: "单体到微服务的演进动机、架构风格对比、选型方法论（评估维度与权重）、中间件选型速查，配在线选型评分器演示。"
-category: interview
-series: interview-review
+category: practice
+series: backend-core-lab
 seriesOrder: 1
-tags: ["面试", "架构", "技术选型", "微服务"]
+tags: ["架构", "技术选型", "微服务"]
 date: 2026-12-03
 ---
 
-> 复习方式：先背本页「面试官想听的要点」，再打开 [在线演示](/interview/backend-architecture) 用选型评分器亲手算一遍——选型题的高分答案是「结论绑定场景权重」。
+> 学习方式：先读本页每题的「答题要点」，再打开 [在线演示](/practice/backend-architecture) 用选型评分器亲手算一遍——选型的高分答案是「结论绑定场景权重」。
 
 ## 高频考点地图
 
@@ -43,7 +43,7 @@ date: 2026-12-03
 ## 本模块在线演示
 
 - **选型评分器**：输入候选技术与维度权重，实时加权排名，直观理解「权重决定结论」。
-- 演示接口：`POST /api/interview/architecture/score`（OpenAPI 文档页可见完整入参）。
+- 演示接口：`POST /api/practice/architecture/score`（OpenAPI 文档页可见完整入参）。
 
 ## 延伸阅读（站内）
 
