@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     app_host: str = "0.0.0.0"
     app_port: int = 8000
     frontend_origin: str = "http://localhost:3000"
+    # 前台互动开关：默认关闭（评论/留言/点赞/收藏/笔记）；恢复时设为 true
+    interactions_enabled: bool = False
 
     # 上传：配置 COS 后文件直接上传腾讯云对象存储并返回绝对 URL；
     # 未配置（SecretId/Key/Bucket 为空）时回退本地磁盘存储，保证本地开发开箱即用

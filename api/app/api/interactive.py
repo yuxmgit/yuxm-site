@@ -1,7 +1,8 @@
 """社区互动路由：文章点赞/收藏状态、评论（一层回复）、个人笔记、个人中心数据。
 
 权限模型：
-- 点赞/收藏/评论发表/笔记读写：需登录（get_current_user）
+- 点赞/收藏/笔记读写：需登录（get_current_user）
+- 评论发表：需登录且 settings.interactions_enabled 为 true（默认关闭）
 - 点赞数/收藏数/评论列表：公开（get_optional_user，登录则附带本人状态）
 - 评论删除：作者本人或管理员
 - 笔记为用户私有数据，任何人（含管理员）只能读写自己的
@@ -11,6 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.constants import mask_sensitive
 from app.core.database import get_db
 from app.core.deps import get_current_user, get_optional_user
@@ -225,6 +227,8 @@ async def comment_create(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     """发表评论 / 回复（parent_id 指向根评论，最多两层）；限流 + 敏感词掩码。"""
+    if not settings.interactions_enabled:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "评论功能已关闭")
     _check_slug(slug)
     content = body.content.strip()
     if not content:

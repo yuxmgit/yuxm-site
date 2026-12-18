@@ -44,6 +44,8 @@ export default defineNuxtConfig({
     public: {
       // FastAPI 后端地址
       apiBase: 'http://localhost:8000',
+      // 前台互动开关：默认 false；恢复时由 NUXT_PUBLIC_INTERACTIONS_ENABLED=true 覆盖
+      interactionsEnabled: false,
       siteName: '虞先森的技术站',
       githubUrl: 'https://github.com/yuxiangming',
       giteeUrl: 'https://gitee.com/yuxiangming',

@@ -5,10 +5,24 @@ import { Award, Bookmark, BookOpen, Download, Loader2, MessageSquare, NotebookPe
 import type { UserInfo } from '~/composables/useAuth'
 
 const config = useRuntimeConfig()
+const interactionsEnabled = computed(
+  () => config.public.interactionsEnabled === true || config.public.interactionsEnabled === 'true'
+)
 const { isLoggedIn, user, authFetch, open, updateUser } = useAuth()
 
-const tab = ref<'learning' | 'favorites' | 'notes' | 'comments'>('learning')
+const tab = ref<'learning' | 'favorites' | 'notes' | 'comments' | 'settings'>('learning')
 const loading = ref(false)
+const tabs = computed(() => [
+  { key: 'learning', label: '我的学习', icon: BookOpen },
+  ...(interactionsEnabled.value
+    ? [
+        { key: 'favorites', label: '我的收藏', icon: Bookmark },
+        { key: 'notes', label: '我的笔记', icon: NotebookPen },
+        { key: 'comments', label: '我的评论', icon: MessageSquare }
+      ]
+    : []),
+  { key: 'settings', label: '账号设置', icon: UserCog }
+])
 
 interface StatOverview {
   favorites: number
@@ -50,6 +64,7 @@ const loadedTabs = ref(new Set<string>())
 
 const loadTab = async () => {
   if (!isLoggedIn.value) return
+  if (!interactionsEnabled.value && tab.value !== 'learning' && tab.value !== 'settings') return
   if (loadedTabs.value.has(tab.value)) return
   loading.value = true
   try {
@@ -72,7 +87,7 @@ const loadTab = async () => {
 }
 
 const loadOverview = async () => {
-  if (!isLoggedIn.value) return
+  if (!isLoggedIn.value || !interactionsEnabled.value) return
   try {
     overview.value = await authFetch<StatOverview>('/api/interactive/my/overview')
   } catch (err) {
@@ -89,6 +104,7 @@ watch(isLoggedIn, (v) => {
 }, { immediate: true })
 
 const removeFavorite = async (item: FavoriteItem) => {
+  if (!interactionsEnabled.value) return
   try {
     await authFetch(`/api/interactive/${item.slug}/favorite`, { method: 'POST' })
     favorites.value = favorites.value.filter(f => f.slug !== item.slug)
@@ -99,6 +115,7 @@ const removeFavorite = async (item: FavoriteItem) => {
 }
 
 const removeComment = async (item: CommentItem) => {
+  if (!interactionsEnabled.value) return
   if (!confirm('确定删除这条评论吗？')) return
   try {
     await authFetch(`/api/interactive/comments/${item.id}`, { method: 'DELETE' })
@@ -138,6 +155,7 @@ const badgeUnlocked = (code: string) => myBadges.value.some(b => b.code === code
 // 笔记导出：拉全量笔记组装 Markdown 下载
 const exporting = ref(false)
 const exportNotes = async () => {
+  if (!interactionsEnabled.value) return
   exporting.value = true
   try {
     const items = await authFetch<Array<{ slug: string; content: string; updated_at: string }>>('/api/interactive/my/notes/export')
@@ -256,7 +274,9 @@ useSeoMeta({ title: '个人中心 | 虞先森的技术站' })
     <!-- 未登录引导 -->
     <div v-if="!isLoggedIn" class="site-card mx-auto mt-16 max-w-md p-8 text-center">
       <h1 class="mb-2 text-xl font-bold">个人中心</h1>
-      <p class="mb-6 text-sm text-slate-500 dark:text-slate-400">登录后可以管理你的收藏、笔记与评论</p>
+      <p class="mb-6 text-sm text-slate-500 dark:text-slate-400">
+        {{ interactionsEnabled ? '登录后可以管理你的收藏、笔记与评论' : '登录后可以管理账号设置与学习进度' }}
+      </p>
       <button
         class="cursor-pointer rounded-lg bg-primary-brand px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-brand-dark"
         @click="open()"
@@ -275,7 +295,7 @@ useSeoMeta({ title: '个人中心 | 虞先森的技术站' })
             <p class="text-xs text-slate-400">欢迎回来，继续你的学习之旅</p>
           </div>
         </div>
-        <div class="flex gap-6 text-center">
+        <div v-if="interactionsEnabled" class="flex gap-6 text-center">
           <div>
             <p class="text-xl font-bold text-primary-brand">{{ overview?.favorites ?? '-' }}</p>
             <p class="text-xs text-slate-400">收藏</p>
@@ -294,13 +314,7 @@ useSeoMeta({ title: '个人中心 | 虞先森的技术站' })
       <!-- Tab 切换 -->
       <div class="mb-5 flex gap-2">
         <button
-          v-for="t in [
-            { key: 'learning', label: '我的学习', icon: BookOpen },
-            { key: 'favorites', label: '我的收藏', icon: Bookmark },
-            { key: 'notes', label: '我的笔记', icon: NotebookPen },
-            { key: 'comments', label: '我的评论', icon: MessageSquare },
-            { key: 'settings', label: '账号设置', icon: UserCog }
-          ]" :key="t.key"
+          v-for="t in tabs" :key="t.key"
           class="flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-colors"
           :class="tab === t.key ? 'bg-primary-brand text-white' : 'bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'"
           @click="tab = t.key as typeof tab; loadTab()"
@@ -369,7 +383,7 @@ useSeoMeta({ title: '个人中心 | 虞先森的技术站' })
       </div>
 
       <!-- 我的收藏 -->
-      <div v-else-if="tab === 'favorites'">
+      <div v-else-if="tab === 'favorites' && interactionsEnabled">
         <div v-if="favorites.length === 0" class="site-card p-10 text-center text-sm text-slate-400">
           还没有收藏，去文章页点「收藏」吧
         </div>
@@ -388,7 +402,7 @@ useSeoMeta({ title: '个人中心 | 虞先森的技术站' })
       </div>
 
       <!-- 我的笔记 -->
-      <div v-else-if="tab === 'notes'">
+      <div v-else-if="tab === 'notes' && interactionsEnabled">
         <div class="mb-3 flex items-center justify-between">
           <p class="text-xs text-slate-400">笔记仅自己可见，支持导出为 Markdown 归档</p>
           <button
@@ -502,7 +516,7 @@ useSeoMeta({ title: '个人中心 | 虞先森的技术站' })
       </div>
 
       <!-- 我的评论 -->
-      <div v-else>
+      <div v-else-if="tab === 'comments' && interactionsEnabled">
         <div v-if="comments.length === 0" class="site-card p-10 text-center text-sm text-slate-400">
           还没有发表过评论
         </div>

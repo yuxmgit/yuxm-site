@@ -10,6 +10,9 @@ const props = withDefaults(defineProps<{
 }>(), { mode: 'article' })
 
 const config = useRuntimeConfig()
+const interactionsEnabled = computed(
+  () => config.public.interactionsEnabled === true || config.public.interactionsEnabled === 'true'
+)
 const { isLoggedIn, authFetch, open } = useAuth()
 
 // ---- 状态总览 ----
@@ -86,6 +89,10 @@ const fmtTime = (iso: string) => new Date(iso).toLocaleString('zh-CN', { hour12:
 const submitComment = async () => {
   const content = commentInput.value.trim()
   if (!content) return
+  if (!interactionsEnabled.value) {
+    alert('评论功能已关闭')
+    return
+  }
   if (!isLoggedIn.value) {
     open()
     return
@@ -140,6 +147,7 @@ const deleteComment = async (item: CommentItem, parent: CommentItem | null) => {
 const commentLikeLoading = ref<number | null>(null)
 
 const toggleCommentLike = async (item: CommentItem) => {
+  if (!interactionsEnabled.value) return
   if (!isLoggedIn.value) {
     open()
     return
@@ -160,6 +168,7 @@ const toggleCommentLike = async (item: CommentItem) => {
 const toggling = ref<'like' | 'favorite' | null>(null)
 
 const toggleLike = async () => {
+  if (!interactionsEnabled.value) return
   if (!isLoggedIn.value) {
     open()
     return
@@ -176,6 +185,7 @@ const toggleLike = async () => {
 }
 
 const toggleFavorite = async () => {
+  if (!interactionsEnabled.value) return
   if (!isLoggedIn.value) {
     open()
     return
@@ -213,6 +223,7 @@ const loadNote = async () => {
 }
 
 const saveNote = async () => {
+  if (!interactionsEnabled.value) return
   if (!isLoggedIn.value) {
     open()
     return
@@ -232,22 +243,23 @@ const saveNote = async () => {
   }
 }
 
-onMounted(() => {
+// 互动关闭时不发任何互动接口请求
+const loadInteractions = () => {
+  if (!interactionsEnabled.value) return
   loadStatus()
   loadComments()
   loadNote()
-})
+}
+
+onMounted(loadInteractions)
 
 // 登录态变化（如在弹窗完成登录）后刷新本人相关数据
 watch(isLoggedIn, (v) => {
-  if (v) {
-    loadStatus()
-    loadComments()
-    loadNote()
-  }
+  if (v) loadInteractions()
 })
 
 const startReply = (item: CommentItem) => {
+  if (!interactionsEnabled.value) return
   if (!isLoggedIn.value) {
     open()
     return
@@ -257,7 +269,7 @@ const startReply = (item: CommentItem) => {
 </script>
 
 <template>
-  <div class="mt-10 space-y-8 border-t border-slate-200 pt-8 dark:border-slate-700">
+  <div v-if="interactionsEnabled" class="mt-10 space-y-8 border-t border-slate-200 pt-8 dark:border-slate-700">
     <!-- 点赞 / 收藏操作条（留言板模式隐藏） -->
     <div v-if="mode !== 'guestbook'" class="flex items-center justify-center gap-4">
       <button
@@ -323,8 +335,8 @@ const startReply = (item: CommentItem) => {
         <MessageSquare class="h-4 w-4 text-primary-brand" />{{ mode === 'guestbook' ? '留言' : '评论' }} · {{ commentTotal }}
       </h3>
 
-      <!-- 发表框 -->
-      <div class="mb-6">
+      <!-- 发表框：开关关闭时仅保留提示，不再提供发表/回复入口 -->
+      <div v-if="interactionsEnabled" class="mb-6">
         <p v-if="replyTo" class="mb-2 flex items-center gap-2 text-xs text-slate-500">
           回复 <span class="font-medium text-primary-brand">{{ replyTo.user.nickname }}</span>
           <button class="cursor-pointer underline hover:text-red-500" @click="replyTo = null">取消</button>
@@ -350,11 +362,14 @@ const startReply = (item: CommentItem) => {
           </button>
         </div>
       </div>
+      <p v-else class="mb-6 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-slate-800/60">
+        {{ mode === 'guestbook' ? '留言' : '评论' }}功能已关闭，仅展示历史内容。
+      </p>
 
       <!-- 评论列表 -->
       <div v-if="commentsLoading" class="py-6 text-center text-sm text-slate-400">加载中…</div>
       <div v-else-if="comments.length === 0" class="py-6 text-center text-sm text-slate-400">
-        还没有评论，来抢沙发～
+        暂无历史{{ mode === 'guestbook' ? '留言' : '评论' }}
       </div>
       <ul v-else class="space-y-5">
         <li v-for="item in comments" :key="item.id" class="border-b border-slate-100 pb-5 last:border-0 dark:border-slate-700/60">
@@ -384,6 +399,7 @@ const startReply = (item: CommentItem) => {
                   <ThumbsUp class="h-3 w-3" :fill="item.liked_by_me ? 'currentColor' : 'none'" />{{ item.likes || 0 }}
                 </button>
                 <button
+                  v-if="interactionsEnabled"
                   class="cursor-pointer text-xs text-slate-400 hover:text-primary-brand"
                   @click="startReply(item)"
                 >回复</button>
@@ -416,6 +432,7 @@ const startReply = (item: CommentItem) => {
                         <ThumbsUp class="h-3 w-3" :fill="reply.liked_by_me ? 'currentColor' : 'none'" />{{ reply.likes || 0 }}
                       </button>
                       <button
+                        v-if="interactionsEnabled"
                         class="cursor-pointer text-xs text-slate-400 hover:text-primary-brand"
                         @click="startReply(item)"
                       >回复</button>
@@ -429,4 +446,7 @@ const startReply = (item: CommentItem) => {
       </ul>
     </section>
   </div>
+  <p v-else class="mt-10 border-t border-slate-200 pt-6 text-center text-xs text-slate-400 dark:border-slate-700">
+    互动功能已关闭
+  </p>
 </template>

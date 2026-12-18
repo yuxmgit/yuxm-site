@@ -85,6 +85,8 @@ services:
       NUXT_PUBLIC_API_BASE: ${SITE_URL:-http://49.234.202.181}
       # Cloudflare Turnstile Site Key（公开值，可在前端出现）；SecretKey 仅 api 使用，走上方 env_file
       NUXT_PUBLIC_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      # 前台互动开关，默认关闭；恢复时与 API 的 INTERACTIONS_ENABLED 同步设为 true
+      NUXT_PUBLIC_INTERACTIONS_ENABLED: ${NUXT_PUBLIC_INTERACTIONS_ENABLED:-false}
     expose:
       - "3000"
     depends_on:

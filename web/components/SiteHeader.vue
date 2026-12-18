@@ -7,6 +7,9 @@ const { isDark, toggle } = useDarkMode()
 const { open } = useLoginModal()
 const { isLoggedIn, user, logout, logoutAll, isAdmin } = useAuth()
 const config = useRuntimeConfig()
+const interactionsEnabled = computed(
+  () => config.public.interactionsEnabled === true || config.public.interactionsEnabled === 'true'
+)
 // 站点名称后台可改（site_name），未配置时用构建默认值
 const siteSettings = useSiteSettings()
 const siteName = computed(() => siteSettings.value.site_name || config.public.siteName)
@@ -189,7 +192,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
         <NuxtLink to="/practice" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="navClass('/practice')">后端进阶</NuxtLink>
         <NuxtLink to="/series" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="navClass('/series')">学习路径</NuxtLink>
-        <NuxtLink to="/guestbook" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="navClass('/guestbook')">留言板</NuxtLink>
+        <NuxtLink v-if="interactionsEnabled" to="/guestbook" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="navClass('/guestbook')">留言板</NuxtLink>
         <NuxtLink to="/about" class="rounded-lg px-3 py-2 text-sm font-medium transition-colors" :class="navClass('/about')">关于</NuxtLink>
       </div>
 
@@ -284,7 +287,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <NuxtLink to="/" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">首页</NuxtLink>
         <NuxtLink to="/practice" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">后端进阶</NuxtLink>
         <NuxtLink to="/series" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">学习路径</NuxtLink>
-        <NuxtLink to="/guestbook" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">留言板</NuxtLink>
+        <NuxtLink v-if="interactionsEnabled" to="/guestbook" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">留言板</NuxtLink>
         <NuxtLink to="/about" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">关于</NuxtLink>
         <div class="mt-1 border-t border-slate-200 pt-2 dark:border-slate-700">
           <NuxtLink
