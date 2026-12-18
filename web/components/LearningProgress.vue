@@ -14,6 +14,10 @@ const props = defineProps<{
 const emit = defineEmits<{ (e: 'change', completed: boolean): void }>()
 
 const { isLoggedIn, authFetch, open } = useAuth()
+const config = useRuntimeConfig()
+const interactionsEnabled = computed(
+  () => config.public.interactionsEnabled === true || config.public.interactionsEnabled === 'true'
+)
 const completed = ref(props.initial ?? false)
 const ready = ref(props.initial !== undefined)
 const badgeMsg = ref('')
@@ -37,6 +41,7 @@ onMounted(async () => {
 })
 
 const toggle = async () => {
+  if (!interactionsEnabled.value) return
   if (!isLoggedIn.value) {
     open()
     return
@@ -68,7 +73,7 @@ const toggle = async () => {
 </script>
 
 <template>
-  <div class="inline-flex flex-col items-start gap-1">
+  <div v-if="interactionsEnabled" class="inline-flex flex-col items-start gap-1">
     <button
       class="flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50"
       :class="completed

@@ -270,7 +270,10 @@ useSeoMeta({ title: '个人中心 | 虞先森的技术站' })
 </script>
 
 <template>
-  <div class="mx-auto max-w-4xl px-4 py-8 pt-24 animate-fade-in">
+  <div v-if="!interactionsEnabled" class="mx-auto max-w-4xl px-4 py-24 text-center text-sm text-slate-400">
+    个人中心已关闭
+  </div>
+  <div v-else class="mx-auto max-w-4xl px-4 py-8 pt-24 animate-fade-in">
     <!-- 未登录引导 -->
     <div v-if="!isLoggedIn" class="site-card mx-auto mt-16 max-w-md p-8 text-center">
       <h1 class="mb-2 text-xl font-bold">个人中心</h1>

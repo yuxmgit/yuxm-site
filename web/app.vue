@@ -3,6 +3,10 @@
 const { restore, setAuth } = useAuth()
 const route = useRoute()
 const router = useRouter()
+const config = useRuntimeConfig()
+const interactionsEnabled = computed(
+  () => config.public.interactionsEnabled === true || config.public.interactionsEnabled === 'true'
+)
 
 onMounted(() => {
   restore()
@@ -29,6 +33,6 @@ onMounted(() => {
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
-    <LoginModal />
+    <LoginModal v-if="interactionsEnabled" />
   </div>
 </template>

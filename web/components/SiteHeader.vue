@@ -20,7 +20,9 @@ const userMenuOpen = ref(false)
 const route = useRoute()
 const router = useRouter()
 
-const loginVisible = computed(() => route.path.startsWith('/admin') === false)
+const loginVisible = computed(
+  () => route.path.startsWith('/admin') === false && interactionsEnabled.value
+)
 const navClass = (prefix: string) =>
   route.path.startsWith(prefix)
     ? 'text-primary-brand bg-primary-brand/5 dark:bg-primary-brand/10'
