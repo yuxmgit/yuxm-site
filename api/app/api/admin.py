@@ -110,6 +110,7 @@ SETTING_KEYS = {
     "police",           # 公安网备展示文案
     "police_code",      # 公安备案查询编号（留空自动从文案提取）
     "github_url", "gitee_url",
+    "interactions_enabled",  # 前台互动总开关（登录/评论/留言/点赞/收藏/笔记）
 }
 
 

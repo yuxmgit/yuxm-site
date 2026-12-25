@@ -2,10 +2,7 @@
 // 留言板：复用评论体系（slug=guestbook），互动开关关闭时只保留关闭说明
 import { MessagesSquare } from 'lucide-vue-next'
 
-const config = useRuntimeConfig()
-const interactionsEnabled = computed(
-  () => config.public.interactionsEnabled === true || config.public.interactionsEnabled === 'true'
-)
+const interactionsEnabled = useInteractionsEnabled()
 
 useSeoMeta({
   title: '留言板 | 虞先森的技术站',

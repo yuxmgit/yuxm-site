@@ -24,6 +24,8 @@ DEFAULT_SETTINGS = {
     "police_code": "",  # 公安部查询编号；留空时前台自动从文案提取数字
     "github_url": "https://github.com/yuxiangming",
     "gitee_url": "https://gitee.com/yuxiangming",
+    # 前台互动总开关：后台「站点设置 → 功能开关」控制
+    "interactions_enabled": "false",
 }
 
 

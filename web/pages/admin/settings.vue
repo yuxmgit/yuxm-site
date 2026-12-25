@@ -9,10 +9,11 @@ const { authFetch } = useAuth()
 
 type Field = { key: string; label: string; group: string; type?: string; help?: string; placeholder?: string }
 
-const groups = ['基础信息', '备案信息', '开源链接']
+const groups = ['基础信息', '功能开关', '备案信息', '开源链接']
 const fieldsOf = (group: string) => fields.filter(f => f.group === group)
 
 const fields: Field[] = [
+  { key: 'interactions_enabled', label: '开启前台互动', group: '功能开关', type: 'switch', help: '控制前台登录、评论、留言、点赞、收藏、笔记等入口；关闭后全部隐藏，保存立即生效' },
   { key: 'site_name', label: '站点名称', group: '基础信息' },
   { key: 'seo_description', label: 'SEO 描述', group: '基础信息', type: 'textarea' },
   { key: 'hero_intro', label: '首页 Hero 简介', group: '基础信息', type: 'textarea' },
@@ -94,6 +95,9 @@ const loaded = ref(false)
 const saving = ref(false)
 const saved = ref(false)
 const errorMsg = ref('')
+const onSwitch = (key: string, e: Event) => {
+  form.value[key] = (e.target as HTMLInputElement).checked ? 'true' : 'false'
+}
 
 onMounted(async () => {
   try {
@@ -166,6 +170,13 @@ const changePassword = async () => {
         <div class="max-w-xl space-y-4">
           <div v-for="f in fieldsOf(g)" :key="f.key">
             <label class="mb-1.5 block text-sm font-medium">{{ f.label }}</label>
+            <input
+              v-if="f.type === 'switch'"
+              :checked="form[f.key] === 'true'"
+              type="checkbox"
+              class="h-4 w-4 cursor-pointer accent-[color:var(--color-primary-brand)]"
+              @change="onSwitch(f.key, $event)"
+            />
             <textarea
               v-if="f.type === 'textarea'"
               v-model="form[f.key]"

@@ -10,9 +10,7 @@ const props = withDefaults(defineProps<{
 }>(), { mode: 'article' })
 
 const config = useRuntimeConfig()
-const interactionsEnabled = computed(
-  () => config.public.interactionsEnabled === true || config.public.interactionsEnabled === 'true'
-)
+const interactionsEnabled = useInteractionsEnabled()
 const { isLoggedIn, authFetch, open } = useAuth()
 
 // ---- 状态总览 ----

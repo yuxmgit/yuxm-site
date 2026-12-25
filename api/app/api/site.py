@@ -38,6 +38,12 @@ async def site_settings(db: AsyncSession = Depends(get_db)) -> dict:
     return {"code": 0, "message": "ok", "data": data}
 
 
+async def get_interactions_enabled(db: AsyncSession) -> bool:
+    """前台互动总开关：后台「站点设置 → 功能开关」控制，默认关闭。"""
+    data = await get_site_settings(db)
+    return str(data.get("interactions_enabled", "false")).lower() == "true"
+
+
 @router.get("/links")
 async def friendly_links(db: AsyncSession = Depends(get_db)) -> dict:
     """启用的友情链接（页脚展示，按 sort 升序）。"""

@@ -14,10 +14,7 @@ const props = defineProps<{
 const emit = defineEmits<{ (e: 'change', completed: boolean): void }>()
 
 const { isLoggedIn, authFetch, open } = useAuth()
-const config = useRuntimeConfig()
-const interactionsEnabled = computed(
-  () => config.public.interactionsEnabled === true || config.public.interactionsEnabled === 'true'
-)
+const interactionsEnabled = useInteractionsEnabled()
 const completed = ref(props.initial ?? false)
 const ready = ref(props.initial !== undefined)
 const badgeMsg = ref('')

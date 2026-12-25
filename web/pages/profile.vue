@@ -4,10 +4,7 @@
 import { Award, Bookmark, BookOpen, Download, Loader2, MessageSquare, NotebookPen, Star, Trash2, UserCog } from 'lucide-vue-next'
 import type { UserInfo } from '~/composables/useAuth'
 
-const config = useRuntimeConfig()
-const interactionsEnabled = computed(
-  () => config.public.interactionsEnabled === true || config.public.interactionsEnabled === 'true'
-)
+const interactionsEnabled = useInteractionsEnabled()
 const { isLoggedIn, user, authFetch, open, updateUser } = useAuth()
 
 const tab = ref<'learning' | 'favorites' | 'notes' | 'comments' | 'settings'>('learning')

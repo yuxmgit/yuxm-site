@@ -3,10 +3,7 @@
 const { restore, setAuth } = useAuth()
 const route = useRoute()
 const router = useRouter()
-const config = useRuntimeConfig()
-const interactionsEnabled = computed(
-  () => config.public.interactionsEnabled === true || config.public.interactionsEnabled === 'true'
-)
+const interactionsEnabled = useInteractionsEnabled()
 
 onMounted(() => {
   restore()

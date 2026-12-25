@@ -7,9 +7,7 @@ const { isDark, toggle } = useDarkMode()
 const { open } = useLoginModal()
 const { isLoggedIn, user, logout, logoutAll, isAdmin } = useAuth()
 const config = useRuntimeConfig()
-const interactionsEnabled = computed(
-  () => config.public.interactionsEnabled === true || config.public.interactionsEnabled === 'true'
-)
+const interactionsEnabled = useInteractionsEnabled()
 // 站点名称后台可改（site_name），未配置时用构建默认值
 const siteSettings = useSiteSettings()
 const siteName = computed(() => siteSettings.value.site_name || config.public.siteName)
